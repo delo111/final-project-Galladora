@@ -17,24 +17,28 @@ US1: As a customer, I want to see today's menu with prices so that I can decide 
 US - User Story
 -->
 
-### Feature: 
-US1:
+# User Stories
 
-US2:
+# Feature: Task Management (Add, Edit, Delete, and Complete Tasks)
 
-US3:
+US1: As a student, I want to add a school task with a subject and due date so that I can organize my assignments.
 
-### Feature: 
-US1:
+US2: As a student, I want to edit an existing task so that I can update its details.
 
-US2:
+US3: As a student, I want to delete or mark a task as completed so that I can manage my schoolwork.
 
-US3:
+# Feature: Search and Subject Filtering
 
-### Feature:
-US1:
+US1: As a student taking many classes, I want to search for tasks by name so that I can quickly find a specific task.
 
-US2:
+US2: As a student, I want to filter tasks by subject so that I can easily see tasks for a specific class.
 
-US3:
+US3: As a student, I want to clear my search and reset the subject filter so that I can see all my tasks again.
 
+# Feature: Auto-Saving and Screen Design
+
+US1: As a student, I want my tasks to save automatically in my browser so that I will not lose them after refreshing or reopening the page.
+
+US2: As a student, I want to switch between light mode and dark mode so that I can choose the screen appearance I prefer.
+
+US3: As a student, I want the app to adjust to different screen sizes so that I can use it on a computer, tablet, or phone.

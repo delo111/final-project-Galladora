@@ -1,31 +1,40 @@
 # [App Name]
-<!-- About your app: what does your app do? Example: "Today's carinderia menu and orders, without paper." -->
+StudyBuddy
+
+StudyBuddy is a student study planner that helps students organize their school tasks, manage deadlines, and track their progress in one place.
 
 ## Problem
-<!-- 1–2 sentences in bulleted form. Keep it direct. What everyday problem does your app solve? Who has this problem, and where?
-Example: Carinderia owners in Manolo Fortich write orders on paper and lose track during lunch rush. -->
+- College students often have difficulty keeping track of assignments, quizzes, projects, and deadlines because they write them in different notebooks or phone notes.
+- This happens when students manage multiple subjects and school activities, making it easy to forget unfinished tasks and important due dates.
 
 ## Target Users
-<!-- List 1–2 types of people who will use your app. Be specific.
-Example: Carinderia owners; customers ordering for pickup -->
+-College students who handle multiple subjects, assignments, quizzes, and projects.
+
+-Students who need an easy way to organize school tasks and remember deadlines.
 
 ## Solution
-<!-- Add your solution -->
+StudyBuddy provides a simple web application where students can add, edit, delete, and organize their school tasks. It also allows them to search and filter tasks, check deadlines through a calendar, and track completed tasks through a progress page.
 
 ## Main Feature
-<!-- The ONE thing your app must do. If you removed everything else, what's left?
-Example: Customers view today's menu; the owner adds and tracks orders. -->
+Task Management: Add, edit, delete, and mark school tasks as completed.
+
+Search and Subject Filtering: Search for tasks and filter them by subject.
+
+Auto-Saving and Screen Design: Automatically save tasks using LocalStorage, switch between light and dark mode, and use the app on different screen sizes.
 
 ## Pages
-<!-- List 3–5 pages and one line on what each page shows. Homepage and App page are required. -->
-- Homepage:
-- App page:
-- Cart or Subscription page:
-- 
+Homepage: Introduces StudyBuddy and shows its purpose and main benefits.
+
+App page: Displays the main dashboard with an overview of tasks, deadlines, and progress.
+
+My Tasks page: Allows users to add, edit, delete, search, filter, and complete school tasks.
+
+Calendar page: Shows tasks based on their due dates and upcoming deadlines.
+
+My Progress page: Displays completed and remaining tasks with a progress bar and percentage.
 
 ## Team
-<!-- Name – role. Example: Juan Dela Cruz – Developer -->
-- 
+Delo N. Galladora - Developer
 
 ## Live Link
 <!-- Add your GitHub Pages link once deployed. -->
