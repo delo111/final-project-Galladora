@@ -4,3 +4,92 @@
 
 /* Styles for the hero, benefits, and features
    will be added here in the next steps. */
+   /* ==========================================
+   Hero section
+   ========================================== */
+
+.hero {
+  padding: var(--space-4) 0;
+  text-align: center;
+}
+
+.hero__title {
+  margin: 0 0 var(--space-2);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.hero__description {
+  max-width: 60ch;
+  margin: 0 auto var(--space-3);
+  font-size: 1.125rem;
+  color: var(--color-text-muted);
+}
+
+/* Larger headline on tablet and desktop */
+@media (min-width: 768px) {
+  .hero {
+    padding: calc(var(--space-4) * 2) 0;
+  }
+
+  .hero__title {
+    font-size: var(--font-size-large);
+  }
+}
+/* ==========================================
+   Shared section styles (Benefits and Features)
+   ========================================== */
+
+.section {
+  padding: var(--space-4) 0;
+}
+
+.section__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-medium);
+  text-align: center;
+  color: var(--color-text);
+}
+
+/* ==========================================
+   Benefits section
+   ========================================== */
+
+/* Mobile: one card per row, with space between them */
+.benefits-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Tablet and desktop: three cards side by side */
+@media (min-width: 768px) {
+  .benefits-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* ==========================================
+   Features section
+   ========================================== */
+
+/* Mobile: one card per row */
+.features-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Tablet: two cards per row */
+@media (min-width: 640px) {
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Desktop: four cards per row */
+@media (min-width: 1024px) {
+  .features-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
