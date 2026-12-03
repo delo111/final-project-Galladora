@@ -6,7 +6,6 @@
   <title>Dashboard | StudyBuddy</title>
 
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
 
   <!-- Loaded in the head so the saved theme is applied before the page appears -->
   <script src="js/storage.js"></script>
@@ -43,24 +42,28 @@
       <h1 class="page-title">Welcome to your dashboard</h1>
       <p class="page-subtitle">Here is an overview of your school tasks.</p>
 
-      <!-- Summary cards: numbers are filled in by dashboard.js -->
+      <!-- Summary cards: numbers are filled in by JavaScript -->
       <section class="summary-grid" aria-label="Task summary">
-        <div class="card">
+        <div class="card summary-card">
           <p class="summary-card__label">Total tasks</p>
-          <p class="summary-card__value" id="total-tasks-value">–</p>
+          <p class="summary-card__value" id="total-tasks-value">0</p>
         </div>
-        <div class="card">
+        <div class="card summary-card">
           <p class="summary-card__label">Completed tasks</p>
-          <p class="summary-card__value" id="completed-tasks-value">–</p>
+          <p class="summary-card__value" id="completed-tasks-value">0</p>
         </div>
-        <div class="card">
+        <div class="card summary-card">
           <p class="summary-card__label">Remaining tasks</p>
-          <p class="summary-card__value" id="remaining-tasks-value">–</p>
+          <p class="summary-card__value" id="remaining-tasks-value">0</p>
+        </div>
+        <div class="card summary-card">
+          <p class="summary-card__label">Overdue tasks</p>
+          <p class="summary-card__value" id="overdue-tasks-value">0</p>
         </div>
       </section>
 
-      <!-- Overall progress: filled in by dashboard.js -->
-      <section class="card dashboard-progress" aria-labelledby="progress-title">
+      <!-- Overall progress: filled in by JavaScript -->
+      <section class="card card--spaced" aria-labelledby="progress-title">
         <div class="panel-header">
           <h2 class="card__title" id="progress-title">Overall progress</h2>
           <a class="panel-link" href="progress.html" aria-label="View full progress page">View all</a>
@@ -80,27 +83,23 @@
         <p class="progress-caption" id="progress-caption">Tasks completed: 0 of 0</p>
       </section>
 
-      <div class="dashboard-lists">
-        <!-- Upcoming deadlines: filled in by dashboard.js -->
+      <div class="panel-grid">
+        <!-- Upcoming deadlines: filled in by JavaScript -->
         <section class="card" aria-labelledby="upcoming-title">
           <div class="panel-header">
             <h2 class="card__title" id="upcoming-title">Upcoming deadlines</h2>
             <a class="panel-link" href="calendar.html" aria-label="View all deadlines in the calendar">View all</a>
           </div>
-          <div id="upcoming-deadlines-content">
-            <p class="empty-message">Your upcoming deadlines will appear here.</p>
-          </div>
+          <div id="upcoming-deadlines-content"></div>
         </section>
 
-        <!-- Recent tasks: filled in by dashboard.js -->
+        <!-- Recent tasks: filled in by JavaScript -->
         <section class="card" aria-labelledby="recent-title">
           <div class="panel-header">
             <h2 class="card__title" id="recent-title">Recent tasks</h2>
             <a class="panel-link" href="tasks.html" aria-label="View all tasks">View all</a>
           </div>
-          <div id="recent-tasks-content">
-            <p class="empty-message">Your recent tasks will appear here.</p>
-          </div>
+          <div id="recent-tasks-content"></div>
         </section>
       </div>
     </main>
@@ -109,6 +108,7 @@
 
   <!-- storage.js and theme.js are already loaded in the head -->
   <script src="js/task-data.js"></script>
+  <script src="js/task-ui.js"></script>
   <script src="js/dashboard.js"></script>
 </body>
 </html>

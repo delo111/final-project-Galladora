@@ -13,8 +13,15 @@
   --color-text: #1E293B;
   --color-text-muted: #475569;
   --color-border: #E2E8F0;
+  --color-input-border: #64748B;
 
-  /* Gradient used by the sidebar, progress bar, and (later) summary cards */
+  /* Status colors (completed = green, overdue/errors/delete = red) */
+  --color-success: #166534;
+  --color-success-bg: #DCFCE7;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #FEE2E2;
+
+  /* Gradient used by the sidebar, hero, summary cards, and progress bar */
   --gradient-primary: linear-gradient(135deg, #4F46E5, #7C3AED);
 
   /* Text that sits on the purple gradient: white in both light and dark mode */
@@ -44,6 +51,11 @@
   --color-text: #F1F5F9;
   --color-text-muted: #CBD5E1;
   --color-border: #334155;
+  --color-input-border: #94A3B8;
+  --color-success: #86EFAC;
+  --color-success-bg: #14532D;
+  --color-danger: #FCA5A5;
+  --color-danger-bg: #7F1D1D;
   --color-link: #A5B4FC;
   color-scheme: dark;
 }
@@ -71,6 +83,24 @@ body {
 
 main {
   flex: 1;
+}
+
+/* The "hidden" attribute must always win over other display rules */
+[hidden] {
+  display: none !important;
+}
+
+/* Text that screen readers read but sighted users do not see */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ==========================================
@@ -168,11 +198,29 @@ main {
   color: var(--color-link);
   font-weight: 700;
 }
+
 /* Tablet and desktop: name on the left, links on the right */
 @media (min-width: 768px) {
   .site-header__inner {
     flex-direction: row;
     justify-content: space-between;
+  }
+}
+
+/* Groups the links and the theme toggle in the Homepage navbar */
+.site-header__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .site-header__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 }
 
@@ -182,20 +230,65 @@ main {
 
 .button {
   display: inline-block;
-  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+  padding: 10px var(--space-3);
+  border: 2px solid transparent;
   border-radius: 8px;
-  font-size: var(--font-size-base);
+  font: inherit;
   font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .button--primary {
   background-color: var(--color-primary);
+  border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
 
 .button--primary:hover {
   background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+}
+
+/* White button for use on the purple hero */
+.button--light {
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--color-primary);
+}
+
+.button--light:hover {
+  background-color: #EEF2FF;
+  border-color: #EEF2FF;
+}
+
+.button--secondary {
+  background-color: transparent;
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.button--secondary:hover {
+  background-color: var(--color-background);
+}
+
+.button--danger {
+  background-color: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.button--danger:hover {
+  background-color: var(--color-danger-bg);
+}
+
+.button--small {
+  min-height: 40px;
+  padding: 6px var(--space-2);
+  font-size: var(--font-size-small);
 }
 
 /* ==========================================
@@ -208,6 +301,10 @@ main {
   border: 1px solid var(--color-border);
   border-radius: 12px;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.card--spaced {
+  margin-bottom: var(--space-3);
 }
 
 .card__icon {
@@ -301,6 +398,7 @@ main {
 
 /* min-width: 0 stops wide content from pushing the page sideways */
 .app-main {
+  flex: 1;
   min-width: 0;
   padding: var(--space-3) var(--space-2);
 }
@@ -346,7 +444,88 @@ main {
 }
 
 /* ==========================================
-   Progress bar (reused on the dashboard and My Progress)
+   Summary cards (Dashboard and My Progress)
+   ========================================== */
+
+/* 1 column on phones, 2 on tablets, 4 on wide screens */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.summary-card {
+  background: var(--gradient-primary);
+  border: none;
+  color: var(--color-on-primary);
+}
+
+.summary-card__label {
+  margin: 0 0 var(--space-1);
+  font-weight: 500;
+}
+
+.summary-card__value {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (min-width: 560px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ==========================================
+   Panels: two cards side by side on wide screens
+   ========================================== */
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+@media (min-width: 1100px) {
+  .panel-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Title on the left, "View all" link on the right */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.panel-header .card__title {
+  margin: 0;
+}
+
+.panel-link {
+  font-weight: 500;
+  color: var(--color-link);
+}
+
+.empty-message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Progress bar (Dashboard and My Progress)
    ========================================== */
 
 .progress-percentage {
@@ -380,7 +559,7 @@ main {
 }
 
 /* ==========================================
-   Task list (reused by the dashboard lists)
+   Task list (short lists on Dashboard, Calendar, My Progress)
    ========================================== */
 
 .task-list {
@@ -406,6 +585,7 @@ main {
 .task-list__name {
   margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .task-list__details {
@@ -415,7 +595,37 @@ main {
 }
 
 /* ==========================================
-   Theme toggle button (sits in the sidebar)
+   Status badge: Pending / Completed / Overdue
+   (the word is always shown, so color is never the only clue)
+   ========================================== */
+
+.status-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status-badge--completed {
+  background-color: var(--color-success-bg);
+  border-color: transparent;
+  color: var(--color-success);
+}
+
+.status-badge--overdue {
+  background-color: var(--color-danger-bg);
+  border-color: transparent;
+  color: var(--color-danger);
+}
+
+/* ==========================================
+   Theme toggle button (sits in the sidebar or navbar)
    ========================================== */
 
 .theme-toggle {
@@ -423,6 +633,7 @@ main {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
+  min-height: 44px;
   padding: var(--space-1) var(--space-2);
   border: 2px solid var(--color-on-primary);
   border-radius: 8px;
@@ -448,29 +659,8 @@ main {
     margin-top: auto;
   }
 }
-/* ==========================================
-   Homepage navbar: groups the links and the theme toggle
-   ========================================== */
 
-/* Mobile: links, then the toggle, stacked and centered */
-.site-header__actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-/* Tablet and desktop: links and toggle in one row on the right */
-@media (min-width: 768px) {
-  .site-header__actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-2);
-  }
-}
-
-/* On the white navbar the toggle uses the link color instead of white */
+/* On the white Homepage navbar the toggle uses the link color instead of white */
 .site-header .theme-toggle {
   border-color: var(--color-link);
   color: var(--color-link);
@@ -478,4 +668,11 @@ main {
 
 .site-header .theme-toggle:hover {
   background-color: var(--color-background);
+}
+
+/* Respect people who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar__fill {
+    transition: none;
+  }
 }
