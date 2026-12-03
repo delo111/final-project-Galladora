@@ -14,6 +14,15 @@
   --color-text-muted: #475569;
   --color-border: #E2E8F0;
 
+  /* Gradient used by the sidebar, progress bar, and (later) summary cards */
+  --gradient-primary: linear-gradient(135deg, #4F46E5, #7C3AED);
+
+  /* Text that sits on the purple gradient: white in both light and dark mode */
+  --color-on-primary: #FFFFFF;
+
+  /* Indigo text and focus outlines: lighter in dark mode so they stay readable */
+  --color-link: #4F46E5;
+
   /* Spacing scale */
   --space-1: 8px;
   --space-2: 16px;
@@ -27,6 +36,18 @@
   --font-size-large: 2.5rem;
 }
 
+/* Dark mode: theme.js adds data-theme="dark" to the <html> tag,
+   and these values replace the light ones above. */
+:root[data-theme="dark"] {
+  --color-background: #0F172A;
+  --color-surface: #1E293B;
+  --color-text: #F1F5F9;
+  --color-text-muted: #CBD5E1;
+  --color-border: #334155;
+  --color-link: #A5B4FC;
+  color-scheme: dark;
+}
+
 /* 2. Reset: makes every browser start from the same basics. */
 *,
 *::before,
@@ -34,18 +55,24 @@
   box-sizing: border-box;
 }
 
+/* 3. Base typography, page colors, and a layout that keeps
+      the footer at the bottom of short pages. */
 body {
   margin: 0;
-}
-
-/* 3. Base typography and page colors. */
-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--color-text);
   background-color: var(--color-background);
 }
+
+main {
+  flex: 1;
+}
+
 /* ==========================================
    Shared layout helpers
    ========================================== */
@@ -60,7 +87,7 @@ body {
 
 /* Visible outline when using the keyboard (Tab key) */
 :focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-link);
   outline-offset: 2px;
 }
 
@@ -75,7 +102,7 @@ body {
   left: var(--space-2);
   padding: var(--space-1) var(--space-2);
   background-color: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   border-radius: 8px;
   z-index: 100;
 }
@@ -85,7 +112,7 @@ body {
 }
 
 /* ==========================================
-   Navigation bar (mobile-first)
+   Navigation bar (Homepage) - mobile-first
    ========================================== */
 
 .site-header {
@@ -106,7 +133,7 @@ body {
 .site-logo {
   font-size: var(--font-size-medium);
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -132,16 +159,15 @@ body {
 
 .nav-link:hover {
   background-color: var(--color-background);
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 /* Highlights the link for the page you are currently on */
 .nav-link[aria-current="page"] {
   background-color: var(--color-background);
-  color: var(--color-primary);
+  color: var(--color-link);
   font-weight: 700;
 }
-
 /* Tablet and desktop: name on the left, links on the right */
 @media (min-width: 768px) {
   .site-header__inner {
@@ -149,7 +175,8 @@ body {
     justify-content: space-between;
   }
 }
-  /* ==========================================
+
+/* ==========================================
    Buttons (reused on every page)
    ========================================== */
 
@@ -164,12 +191,13 @@ body {
 
 .button--primary {
   background-color: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 .button--primary:hover {
   background-color: var(--color-primary-dark);
 }
+
 /* ==========================================
    Cards (reused on many pages)
    ========================================== */
@@ -198,22 +226,9 @@ body {
   margin: 0;
   color: var(--color-text-muted);
 }
-/* ==========================================
-   Keeps the footer at the bottom of short pages
-   ========================================== */
-
-body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-main {
-  flex: 1;
-}
 
 /* ==========================================
-   Footer (shared by every page)
+   Footer (shared by every page that has one)
    ========================================== */
 
 .site-footer {
@@ -227,7 +242,7 @@ main {
   margin: 0 0 var(--space-1);
   font-size: 1.25rem;
   font-weight: 700;
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .site-footer__text {
@@ -240,4 +255,227 @@ main {
   margin: 0;
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
+}
+
+/* ==========================================
+   App layout: sidebar + content
+   (shared by App, My Tasks, Calendar, My Progress)
+   ========================================== */
+
+/* Mobile: sidebar on top, content below */
+.app-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--gradient-primary);
+}
+
+/* Reuse the logo and link styles from the Homepage navbar,
+   only changing the colors to suit the gradient background */
+.sidebar .site-logo {
+  color: var(--color-on-primary);
+}
+
+.sidebar .nav-link {
+  color: var(--color-on-primary);
+}
+
+.sidebar .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--color-on-primary);
+}
+
+/* Current page: white pill with indigo text */
+.sidebar .nav-link[aria-current="page"] {
+  background-color: var(--color-on-primary);
+  color: var(--color-primary);
+}
+
+/* min-width: 0 stops wide content from pushing the page sideways */
+.app-main {
+  min-width: 0;
+  padding: var(--space-3) var(--space-2);
+}
+
+.page-title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+
+/* Desktop: sidebar on the left, links stacked in a column */
+@media (min-width: 900px) {
+  .app-layout {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-2);
+  }
+
+  .sidebar .nav-list {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  .sidebar .nav-link {
+    display: block;
+  }
+
+  .app-main {
+    padding: var(--space-4);
+  }
+}
+
+/* ==========================================
+   Progress bar (reused on the dashboard and My Progress)
+   ========================================== */
+
+.progress-percentage {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The grey track the colored fill sits inside */
+.progress-bar {
+  width: 100%;
+  height: 16px;
+  background-color: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* The colored part. Its width is set by JavaScript (for example 40%) */
+.progress-bar__fill {
+  width: 0;
+  height: 100%;
+  background: var(--gradient-primary);
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.progress-caption {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Task list (reused by the dashboard lists)
+   ========================================== */
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.task-list__item {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.task-list__item:first-child {
+  padding-top: 0;
+}
+
+.task-list__item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.task-list__name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.task-list__details {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================
+   Theme toggle button (sits in the sidebar)
+   ========================================== */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-on-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* The keyboard outline must be white to be visible on the purple sidebar */
+.sidebar :focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
+/* Desktop: push the toggle to the bottom of the sidebar */
+@media (min-width: 900px) {
+  .sidebar .theme-toggle {
+    margin-top: auto;
+  }
+}
+/* ==========================================
+   Homepage navbar: groups the links and the theme toggle
+   ========================================== */
+
+/* Mobile: links, then the toggle, stacked and centered */
+.site-header__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Tablet and desktop: links and toggle in one row on the right */
+@media (min-width: 768px) {
+  .site-header__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+}
+
+/* On the white navbar the toggle uses the link color instead of white */
+.site-header .theme-toggle {
+  border-color: var(--color-link);
+  color: var(--color-link);
+}
+
+.site-header .theme-toggle:hover {
+  background-color: var(--color-background);
 }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-layout">
+
+    <!-- Sidebar navigation (the same on every app page) -->
+    <div class="sidebar">
+      <a class="site-logo" href="index.html">
+        <span aria-hidden="true">📚</span> StudyBuddy
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="app.html" aria-current="page">App</a></li>
+          <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
+          <li><a class="nav-link" href="calendar.html">Calendar</a></li>
+          <li><a class="nav-link" href="progress.html">My Progress</a></li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+        <span id="theme-toggle-label">Dark mode</span>
+      </button>
+    </div>
+
+    <main id="main-content" class="app-main">
+      <h1 class="page-title">Welcome to your dashboard</h1>
+      <p class="page-subtitle">Here is an overview of your school tasks.</p>
+
+      <!-- Summary cards: numbers are filled in by dashboard.js -->
+      <section class="summary-grid" aria-label="Task summary">
+        <div class="card">
+          <p class="summary-card__label">Total tasks</p>
+          <p class="summary-card__value" id="total-tasks-value">–</p>
+        </div>
+        <div class="card">
+          <p class="summary-card__label">Completed tasks</p>
+          <p class="summary-card__value" id="completed-tasks-value">–</p>
+        </div>
+        <div class="card">
+          <p class="summary-card__label">Remaining tasks</p>
+          <p class="summary-card__value" id="remaining-tasks-value">–</p>
+        </div>
+      </section>
+
+      <!-- Overall progress: filled in by dashboard.js -->
+      <section class="card dashboard-progress" aria-labelledby="progress-title">
+        <div class="panel-header">
+          <h2 class="card__title" id="progress-title">Overall progress</h2>
+          <a class="panel-link" href="progress.html" aria-label="View full progress page">View all</a>
+        </div>
+        <p class="progress-percentage" id="progress-percentage">0%</p>
+        <div
+          class="progress-bar"
+          id="progress-bar"
+          role="progressbar"
+          aria-labelledby="progress-title"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="progress-bar__fill" id="progress-bar-fill"></div>
+        </div>
+        <p class="progress-caption" id="progress-caption">Tasks completed: 0 of 0</p>
+      </section>
+
+      <div class="dashboard-lists">
+        <!-- Upcoming deadlines: filled in by dashboard.js -->
+        <section class="card" aria-labelledby="upcoming-title">
+          <div class="panel-header">
+            <h2 class="card__title" id="upcoming-title">Upcoming deadlines</h2>
+            <a class="panel-link" href="calendar.html" aria-label="View all deadlines in the calendar">View all</a>
+          </div>
+          <div id="upcoming-deadlines-content">
+            <p class="empty-message">Your upcoming deadlines will appear here.</p>
+          </div>
+        </section>
+
+        <!-- Recent tasks: filled in by dashboard.js -->
+        <section class="card" aria-labelledby="recent-title">
+          <div class="panel-header">
+            <h2 class="card__title" id="recent-title">Recent tasks</h2>
+            <a class="panel-link" href="tasks.html" aria-label="View all tasks">View all</a>
+          </div>
+          <div id="recent-tasks-content">
+            <p class="empty-message">Your recent tasks will appear here.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- storage.js and theme.js are already loaded in the head -->
+  <script src="js/task-data.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

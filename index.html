@@ -9,6 +9,10 @@
   <!-- Shared styles first, then styles used only by this page -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/homepage.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <!-- Lets keyboard users jump straight past the navigation -->
@@ -20,15 +24,22 @@
         <span aria-hidden="true">📚</span> StudyBuddy
       </a>
 
-      <nav aria-label="Main navigation">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
-          <li><a class="nav-link" href="app.html">App</a></li>
-          <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
-          <li><a class="nav-link" href="calendar.html">Calendar</a></li>
-          <li><a class="nav-link" href="progress.html">My Progress</a></li>
-        </ul>
-      </nav>
+      <div class="site-header__actions">
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
+            <li><a class="nav-link" href="app.html">App</a></li>
+            <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
+            <li><a class="nav-link" href="calendar.html">Calendar</a></li>
+            <li><a class="nav-link" href="progress.html">My Progress</a></li>
+          </ul>
+        </nav>
+
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -46,7 +57,7 @@
       </div>
     </section>
 
-       <!-- Benefits section: what students gain from using StudyBuddy -->
+    <!-- Benefits section: what students gain from using StudyBuddy -->
     <section class="section" aria-labelledby="benefits-title">
       <div class="container">
         <h2 id="benefits-title" class="section__title">How StudyBuddy helps you</h2>
@@ -82,7 +93,7 @@
       </div>
     </section>
 
-        <!-- Features preview: what the app can do -->
+    <!-- Features preview: what the app can do -->
     <section class="section" aria-labelledby="features-title">
       <div class="container">
         <h2 id="features-title" class="section__title">What you can do with StudyBuddy</h2>
@@ -126,11 +137,10 @@
     </section>
 
   </main>
-    </main>
 
   <footer class="site-footer">
     <div class="container">
-            <p class="site-footer__name"><span aria-hidden="true">📚</span> StudyBuddy</p>
+      <p class="site-footer__name"><span aria-hidden="true">📚</span> StudyBuddy</p>
       <p class="site-footer__text">
         A student study planner to help you organize tasks, manage deadlines,
         and track your progress.
@@ -138,6 +148,5 @@
       <p class="site-footer__copy">&copy; 2026 StudyBuddy. All rights reserved.</p>
     </div>
   </footer>
-</body>
 </body>
 </html>

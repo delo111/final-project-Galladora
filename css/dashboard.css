@@ -1,0 +1,71 @@
+/* ==========================================
+   StudyBuddy - Dashboard-only styles
+   ========================================== */
+
+/* Summary cards: 1 column on phones, 3 on larger screens */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.summary-card__label {
+  margin: 0 0 var(--space-1);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.summary-card__value {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Overall progress card sits between the summary cards and the lists */
+.dashboard-progress {
+  margin-bottom: var(--space-3);
+}
+
+/* Upcoming deadlines and recent tasks: stacked, then side by side */
+.dashboard-lists {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+/* Title on the left, "View all" link on the right */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.panel-header .card__title {
+  margin: 0;
+}
+
+.panel-link {
+  font-weight: 500;
+  color: var(--color-link);
+}
+
+.empty-message {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 640px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .dashboard-lists {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
