@@ -1,27 +1,46 @@
 /* ==========================================
    StudyBuddy - Calendar page styles
+   Month, week, and day views. Each task entry takes the
+   color of its subject (set by JavaScript as --subject-color).
    ========================================== */
 
-/* Less padding on phones so the 7 columns have room */
 .calendar-card {
   padding: var(--space-2);
 }
 
-/* Prev button, month name, Next button */
+/* Previous / Today / Next, the month name, and the Month / Week / Day buttons */
 .calendar-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1);
+  gap: var(--space-1) var(--space-2);
   margin-bottom: var(--space-2);
 }
 
+.calendar-nav,
+.calendar-views {
+  display: flex;
+  gap: 6px;
+}
+
+/* On phones the title gets its own line at the top */
 .calendar-title {
-  flex: 1;
+  order: -1;
+  flex: 1 1 100%;
   margin: 0;
   font-size: 1.25rem;
   text-align: center;
 }
+
+/* The chosen view button uses the gradient */
+.view-button[aria-pressed="true"] {
+  background: var(--gradient-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* ---------- Month view ---------- */
 
 /* table-layout: fixed gives all 7 columns the same width,
    so the calendar never pushes the page sideways */
@@ -45,109 +64,283 @@
   vertical-align: top;
 }
 
-/* Each day is a button, so it can be clicked and reached with the keyboard */
-.calendar-day {
+.calendar-cell {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  min-height: 56px;
-  padding: 4px;
+  gap: 3px;
+  min-height: 58px;
+  padding: 3px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background-color: var(--color-surface);
+}
+
+.calendar-cell--today {
+  border: 2px solid var(--color-link);
+}
+
+/* The date number is a button: click it to add a task (or open the day on phones) */
+.calendar-cell__date {
+  align-self: flex-start;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar-cell__date:hover {
+  background-color: var(--color-surface-soft);
+}
+
+.calendar-cell--today .calendar-cell__date {
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+}
+
+/* Phones: small colored dots, one for each task */
+.calendar-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 0 3px;
+}
+
+.calendar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--subject-color);
+}
+
+.calendar-dot--completed {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--subject-color);
+}
+
+/* Larger screens: task names, hidden on phones */
+.calendar-entries {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* ---------- Task entries (the colored buttons) ---------- */
+
+.calendar-entry {
+  display: block;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--subject-color);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3;
   text-align: left;
   cursor: pointer;
 }
 
-.calendar-day:hover {
-  background-color: var(--color-background);
+.calendar-entry:hover {
+  filter: brightness(1.12);
 }
 
-.calendar-day__number {
-  min-width: 24px;
-  padding: 0 4px;
-  border-radius: 999px;
-  text-align: center;
-  font-weight: 600;
-}
-
-/* Today: a filled circle behind the number plus a thicker border */
-.calendar-day--today {
-  border: 2px solid var(--color-link);
-}
-
-.calendar-day--today .calendar-day__number {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-/* The date the student clicked */
-.calendar-day--selected,
-.calendar-day--selected:hover {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.calendar-day--selected.calendar-day--today .calendar-day__number {
-  background-color: var(--color-on-primary);
-  color: var(--color-primary);
-}
-
-/* Phones: a small number badge says how many tasks are due */
-.calendar-day__count {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.calendar-day--selected .calendar-day__count {
-  background-color: var(--color-on-primary);
-  color: var(--color-primary);
-}
-
-/* Larger screens: task names are shown inside the day (hidden on phones) */
-.calendar-day__task {
-  display: none;
-  width: 100%;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background-color: var(--color-background);
-  color: var(--color-text);
-  font-size: 0.75rem;
+.calendar-entry__title,
+.calendar-entry__subject {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.calendar-day__task--completed {
-  text-decoration: line-through;
+.calendar-entry__title {
+  font-weight: 700;
+}
+
+.calendar-entry__subject {
+  opacity: 0.92;
+}
+
+/* Completed tasks are shown quietly, with a colored edge and a line through the title */
+.calendar-entry--completed {
+  background-color: var(--color-surface-soft);
+  border-left: 4px solid var(--subject-color);
   color: var(--color-text-muted);
 }
 
-.calendar-day__task--overdue {
-  background-color: var(--color-danger-bg);
-  color: var(--color-danger);
+.calendar-entry--completed .calendar-entry__title {
+  text-decoration: line-through;
 }
+
+.calendar-entry--overdue {
+  box-shadow: 0 0 0 2px var(--color-danger);
+}
+
+.calendar-more {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calendar-more:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Week view ---------- */
+
+/* Phones: one day per row */
+.week-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.week-day {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 90px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.week-day--today {
+  border: 2px solid var(--color-link);
+}
+
+.week-day__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.week-day__entries {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.week-day__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Small round "+" button that adds a task on that day */
+.add-day-button {
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid var(--color-link);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-link);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-day-button:hover {
+  background-color: var(--color-surface-soft);
+}
+
+/* ---------- Day view ---------- */
+
+.day-view__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.day-view__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.day-view__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.calendar-entry--large {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-base);
+}
+
+.calendar-entry--large .calendar-entry__title,
+.calendar-entry--large .calendar-entry__subject {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Subject color legend ---------- */
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.calendar-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-small);
+}
+
+.calendar-legend__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--subject-color);
+}
+
+/* ---------- Bigger screens ---------- */
 
 @media (min-width: 640px) {
   .calendar-card {
     padding: var(--space-3);
   }
+
+  .week-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 768px) {
+  .calendar-title {
+    order: 0;
+    flex: 1;
+  }
+
   .calendar-table {
     border-spacing: 4px;
   }
@@ -156,16 +349,22 @@
     font-size: var(--font-size-small);
   }
 
-  .calendar-day {
-    min-height: 104px;
-    padding: 6px;
+  .calendar-cell {
+    min-height: 118px;
+    padding: 4px;
   }
 
-  .calendar-day__task {
-    display: block;
-  }
-
-  .calendar-day__count {
+  .calendar-dots {
     display: none;
+  }
+
+  .calendar-entries {
+    display: flex;
+  }
+}
+
+@media (min-width: 1200px) {
+  .week-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }

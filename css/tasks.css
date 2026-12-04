@@ -2,73 +2,7 @@
    StudyBuddy - My Tasks page styles
    ========================================== */
 
-/* Heading on the left, Add Task button on the right */
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.page-header .page-subtitle {
-  margin-bottom: 0;
-}
-
-/* ---------- Form fields (also used by the search and filter) ---------- */
-
-.form-field label {
-  display: block;
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-
-.form-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-input-border);
-  border-radius: 8px;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.form-input[aria-invalid="true"] {
-  border: 2px solid var(--color-danger);
-}
-
-.form-error {
-  margin: 4px 0 0;
-  color: var(--color-danger);
-  font-size: var(--font-size-small);
-  font-weight: 600;
-}
-
-/* ---------- Add / edit form ---------- */
-
-.task-form-card {
-  margin-bottom: var(--space-3);
-}
-
-/* Mobile: fields stacked */
-.task-form__fields {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.form-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-}
-
-/* ---------- Search, filter, and clear ---------- */
-
+/* Search, subject filter, status filter, and clear */
 .task-toolbar {
   display: grid;
   grid-template-columns: 1fr;
@@ -83,82 +17,8 @@
   color: var(--color-text-muted);
 }
 
-/* ---------- Task list ---------- */
-
-.task-items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-/* Mobile: details on top, buttons below */
-.task-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.task-item__info {
-  min-width: 0;
-}
-
-.task-item__name {
-  margin: 0;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.task-item--completed .task-item__name {
-  text-decoration: line-through;
-  color: var(--color-text-muted);
-}
-
-.task-item__details {
-  margin: 0;
-  font-size: var(--font-size-small);
-  color: var(--color-text-muted);
-}
-
-.task-item__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-/* ---------- Empty state ---------- */
-
-.empty-state {
-  text-align: center;
-}
-
-.empty-state__title {
-  margin: 0 0 var(--space-1);
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-/* Tablet and desktop */
-@media (min-width: 640px) {
-  .task-item {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .task-item__actions {
-    flex-shrink: 0;
-    justify-content: flex-end;
-  }
-}
-
 @media (min-width: 768px) {
-  .task-form__fields {
-    grid-template-columns: 2fr 1fr 1fr;
-  }
-
   .task-toolbar {
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr auto;
   }
 }

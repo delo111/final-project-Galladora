@@ -12,87 +12,26 @@
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="tasks">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
   <div class="app-layout">
-
-    <!-- Sidebar navigation (the same on every app page) -->
-    <div class="sidebar">
-      <a class="site-logo" href="index.html">
-        <span aria-hidden="true">📚</span> StudyBuddy
-      </a>
-
-      <nav aria-label="Main navigation">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="index.html">Home</a></li>
-          <li><a class="nav-link" href="app.html">Dashboard</a></li>
-          <li><a class="nav-link" href="tasks.html" aria-current="page">My Tasks</a></li>
-          <li><a class="nav-link" href="calendar.html">Calendar</a></li>
-          <li><a class="nav-link" href="progress.html">My Progress</a></li>
-        </ul>
-      </nav>
-
-      <button class="theme-toggle" id="theme-toggle" type="button">
-        <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
-        <span id="theme-toggle-label">Dark mode</span>
-      </button>
-    </div>
-
     <main id="main-content" class="app-main">
       <div class="page-header">
         <div>
           <h1 class="page-title">My Tasks</h1>
-          <p class="page-subtitle">Add, edit, and complete your school tasks.</p>
+          <p class="page-subtitle">Your active assignments. Completed tasks move to Completed / History.</p>
         </div>
         <button class="button button--primary" id="add-task-button" type="button">
           <span aria-hidden="true">+</span> Add Task
         </button>
       </div>
 
-      <!-- Add / edit form: hidden until "Add Task" or "Edit" is clicked -->
-      <section class="card task-form-card" id="task-form-section" aria-labelledby="task-form-title" hidden>
-        <h2 class="card__title" id="task-form-title">Add task</h2>
-
-        <form id="task-form" novalidate>
-          <div class="task-form__fields">
-            <div class="form-field">
-              <label for="task-name-input">Task name</label>
-              <input class="form-input" id="task-name-input" name="name" type="text"
-                     maxlength="100" autocomplete="off" aria-describedby="task-name-error">
-              <p class="form-error" id="task-name-error" hidden></p>
-            </div>
-
-            <div class="form-field">
-              <label for="task-subject-input">Subject</label>
-              <input class="form-input" id="task-subject-input" name="subject" type="text"
-                     maxlength="40" list="subject-suggestions" autocomplete="off"
-                     aria-describedby="task-subject-error">
-              <datalist id="subject-suggestions"></datalist>
-              <p class="form-error" id="task-subject-error" hidden></p>
-            </div>
-
-            <div class="form-field">
-              <label for="task-due-date-input">Due date</label>
-              <input class="form-input" id="task-due-date-input" name="dueDate" type="date"
-                     aria-describedby="task-due-date-error">
-              <p class="form-error" id="task-due-date-error" hidden></p>
-            </div>
-          </div>
-
-          <p class="form-error" id="task-form-message" role="alert" hidden></p>
-
-          <div class="form-actions">
-            <button class="button button--primary" id="save-task-button" type="submit">Save task</button>
-            <button class="button button--secondary" id="cancel-task-button" type="button">Cancel</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Search, subject filter, and clear -->
+      <!-- Search, subject filter, status filter, and clear -->
       <section class="card task-toolbar" aria-label="Search and filter tasks">
         <div class="form-field">
-          <label for="search-input">Search by task name</label>
+          <label for="search-input">Search by title</label>
           <input class="form-input" id="search-input" type="search" autocomplete="off">
         </div>
 
@@ -100,6 +39,16 @@
           <label for="subject-filter">Subject</label>
           <select class="form-input" id="subject-filter">
             <option value="">All subjects</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="status-filter">Status</label>
+          <select class="form-input" id="status-filter">
+            <option value="all">All active</option>
+            <option value="todo">To do</option>
+            <option value="in-progress">In progress</option>
+            <option value="overdue">Overdue</option>
           </select>
         </div>
 
@@ -120,12 +69,15 @@
         </div>
       </section>
     </main>
-
   </div>
 
-  <!-- storage.js and theme.js are already loaded in the head -->
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
   <script src="js/task-data.js"></script>
   <script src="js/task-ui.js"></script>
+  <script src="js/task-form.js"></script>
+  <script src="js/layout.js"></script>
   <script src="js/tasks.js"></script>
 </body>
 </html>

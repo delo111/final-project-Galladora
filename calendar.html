@@ -12,86 +12,61 @@
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="calendar">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
   <div class="app-layout">
-
-    <!-- Sidebar navigation (the same on every app page) -->
-    <div class="sidebar">
-      <a class="site-logo" href="index.html">
-        <span aria-hidden="true">📚</span> StudyBuddy
-      </a>
-
-      <nav aria-label="Main navigation">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="index.html">Home</a></li>
-          <li><a class="nav-link" href="app.html">Dashboard</a></li>
-          <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
-          <li><a class="nav-link" href="calendar.html" aria-current="page">Calendar</a></li>
-          <li><a class="nav-link" href="progress.html">My Progress</a></li>
-        </ul>
-      </nav>
-
-      <button class="theme-toggle" id="theme-toggle" type="button">
-        <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
-        <span id="theme-toggle-label">Dark mode</span>
-      </button>
-    </div>
-
     <main id="main-content" class="app-main">
-      <h1 class="page-title">Calendar</h1>
-      <p class="page-subtitle">See your school deadlines by date.</p>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Calendar</h1>
+          <p class="page-subtitle">Deadlines by date, colored by subject. Click a date to add a task.</p>
+        </div>
+        <button class="button button--primary" id="add-task-button" type="button">
+          <span aria-hidden="true">+</span> Add Task
+        </button>
+      </div>
 
-      <section class="card calendar-card card--spaced" aria-labelledby="calendar-title">
+      <section class="card calendar-card card--spaced" aria-label="Calendar">
         <div class="calendar-toolbar">
-          <button class="button button--secondary button--small" id="previous-month-button"
-                  type="button" aria-label="Previous month">&lsaquo; Prev</button>
+          <div class="calendar-nav">
+            <button class="button button--secondary button--small" id="previous-button" type="button" aria-label="Previous">&lsaquo; Prev</button>
+            <button class="button button--secondary button--small" id="today-button" type="button">Today</button>
+            <button class="button button--secondary button--small" id="next-button" type="button" aria-label="Next">Next &rsaquo;</button>
+          </div>
+
           <h2 class="calendar-title" id="calendar-title" aria-live="polite"></h2>
-          <button class="button button--secondary button--small" id="next-month-button"
-                  type="button" aria-label="Next month">Next &rsaquo;</button>
+
+          <div class="calendar-views" role="group" aria-label="Calendar view">
+            <button class="button button--secondary button--small view-button" type="button" data-view="month" aria-pressed="true">Month</button>
+            <button class="button button--secondary button--small view-button" type="button" data-view="week" aria-pressed="false">Week</button>
+            <button class="button button--secondary button--small view-button" type="button" data-view="day" aria-pressed="false">Day</button>
+          </div>
         </div>
 
-        <table class="calendar-table">
-          <caption class="visually-hidden" id="calendar-caption"></caption>
-          <thead>
-            <tr>
-              <th scope="col" abbr="Sunday">Sun</th>
-              <th scope="col" abbr="Monday">Mon</th>
-              <th scope="col" abbr="Tuesday">Tue</th>
-              <th scope="col" abbr="Wednesday">Wed</th>
-              <th scope="col" abbr="Thursday">Thu</th>
-              <th scope="col" abbr="Friday">Fri</th>
-              <th scope="col" abbr="Saturday">Sat</th>
-            </tr>
-          </thead>
-          <tbody id="calendar-body"></tbody>
-        </table>
+        <div id="calendar-view"></div>
+
+        <ul class="calendar-legend" id="calendar-legend" aria-label="Subject colors"></ul>
       </section>
 
-      <div class="panel-grid">
-        <!-- Tasks for the date the student clicked -->
-        <section class="card" aria-labelledby="selected-date-title">
-          <h2 class="card__title" id="selected-date-title"></h2>
-          <div id="selected-date-content"></div>
-        </section>
-
-        <!-- Upcoming deadlines: filled in by JavaScript -->
-        <section class="card" aria-labelledby="upcoming-title">
-          <div class="panel-header">
-            <h2 class="card__title" id="upcoming-title">Upcoming deadlines</h2>
-            <a class="panel-link" href="tasks.html" aria-label="Manage tasks in My Tasks">My Tasks</a>
-          </div>
-          <div id="upcoming-deadlines-content"></div>
-        </section>
-      </div>
+      <section class="card" aria-labelledby="upcoming-title">
+        <div class="panel-header">
+          <h2 class="card__title" id="upcoming-title">Upcoming deadlines</h2>
+          <a class="panel-link" href="tasks.html">My Tasks</a>
+        </div>
+        <div id="upcoming-deadlines-content"></div>
+      </section>
     </main>
-
   </div>
 
-  <!-- storage.js and theme.js are already loaded in the head -->
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
   <script src="js/task-data.js"></script>
   <script src="js/task-ui.js"></script>
+  <script src="js/task-form.js"></script>
+  <script src="js/layout.js"></script>
   <script src="js/calendar.js"></script>
 </body>
 </html>

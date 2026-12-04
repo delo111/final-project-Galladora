@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Subjects | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/subjects.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="subjects">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
+  <div class="app-layout">
+    <main id="main-content" class="app-main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">My Subjects</h1>
+          <p class="page-subtitle">Each subject has its own color, used on tasks and the calendar.</p>
+        </div>
+        <button class="button button--primary" id="add-subject-button" type="button">
+          <span aria-hidden="true">+</span> Add Subject
+        </button>
+      </div>
+
+      <!-- Add / edit form: hidden until "Add Subject" or "Edit" is clicked -->
+      <section class="card subject-form-card" id="subject-form-section" aria-labelledby="subject-form-title" hidden>
+        <h2 class="card__title" id="subject-form-title">Add subject</h2>
+
+        <form id="subject-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="subject-name-input">Subject name</label>
+              <input class="form-input" id="subject-name-input" type="text" maxlength="40" autocomplete="off">
+              <p class="form-error" id="subject-name-error" hidden></p>
+            </div>
+
+            <fieldset class="color-choices">
+              <legend>Color</legend>
+              <span id="color-choices" class="color-choices"></span>
+            </fieldset>
+            <p class="form-error" id="subject-color-error" hidden></p>
+          </div>
+
+          <p class="form-error" id="subject-form-message" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">Save subject</button>
+            <button class="button button--secondary" id="cancel-subject-button" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <ul class="subject-grid" id="subject-grid"></ul>
+
+      <div class="card empty-state" id="subject-empty-state" hidden>
+        <p class="empty-state__title">No subjects yet</p>
+        <p class="card__text">Select Add Subject to create your first one. You need a subject before you can add a task.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/task-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/subjects.js"></script>
+</body>
+</html>

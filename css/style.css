@@ -1,5 +1,6 @@
 /* ==========================================
    StudyBuddy - Shared styles (all pages)
+   Purple, lavender, blue, and white, with rounded cards.
    ========================================== */
 
 /* 1. Design variables: colors, spacing, and text sizes are
@@ -8,20 +9,25 @@
   /* Colors */
   --color-primary: #4F46E5;
   --color-primary-dark: #4338CA;
-  --color-background: #F1F5F9;
+  --color-background: #F5F3FF;
   --color-surface: #FFFFFF;
-  --color-text: #1E293B;
-  --color-text-muted: #475569;
-  --color-border: #E2E8F0;
-  --color-input-border: #64748B;
+  --color-surface-soft: #EEF2FF;
+  --color-text: #1E1B4B;
+  --color-text-muted: #4B5563;
+  --color-border: #E0E0F2;
+  --color-input-border: #6B7280;
 
-  /* Status colors (completed = green, overdue/errors/delete = red) */
+  /* Status colors */
   --color-success: #166534;
   --color-success-bg: #DCFCE7;
   --color-danger: #B91C1C;
   --color-danger-bg: #FEE2E2;
+  --color-warning: #92400E;
+  --color-warning-bg: #FEF3C7;
+  --color-info: #1D4ED8;
+  --color-info-bg: #DBEAFE;
 
-  /* Gradient used by the sidebar, hero, summary cards, and progress bar */
+  /* Soft purple-to-violet gradient for important sections and selected buttons */
   --gradient-primary: linear-gradient(135deg, #4F46E5, #7C3AED);
 
   /* Text that sits on the purple gradient: white in both light and dark mode */
@@ -48,6 +54,7 @@
 :root[data-theme="dark"] {
   --color-background: #0F172A;
   --color-surface: #1E293B;
+  --color-surface-soft: #273449;
   --color-text: #F1F5F9;
   --color-text-muted: #CBD5E1;
   --color-border: #334155;
@@ -56,6 +63,10 @@
   --color-success-bg: #14532D;
   --color-danger: #FCA5A5;
   --color-danger-bg: #7F1D1D;
+  --color-warning: #FCD34D;
+  --color-warning-bg: #78350F;
+  --color-info: #93C5FD;
+  --color-info-bg: #1E3A8A;
   --color-link: #A5B4FC;
   color-scheme: dark;
 }
@@ -199,15 +210,7 @@ main {
   font-weight: 700;
 }
 
-/* Tablet and desktop: name on the left, links on the right */
-@media (min-width: 768px) {
-  .site-header__inner {
-    flex-direction: row;
-    justify-content: space-between;
-  }
-}
-
-/* Groups the links and the theme toggle in the Homepage navbar */
+/* Groups the links and the buttons in the Homepage navbar */
 .site-header__actions {
   display: flex;
   flex-direction: column;
@@ -215,7 +218,20 @@ main {
   gap: var(--space-1);
 }
 
+.site-header__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* Tablet and desktop: name on the left, links on the right */
 @media (min-width: 768px) {
+  .site-header__inner {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
   .site-header__actions {
     flex-direction: row;
     flex-wrap: wrap;
@@ -242,26 +258,27 @@ main {
   cursor: pointer;
 }
 
+/* Main buttons use the soft gradient */
 .button--primary {
-  background-color: var(--color-primary);
+  background: var(--gradient-primary);
   border-color: var(--color-primary);
   color: var(--color-on-primary);
 }
 
 .button--primary:hover {
-  background-color: var(--color-primary-dark);
+  background: var(--color-primary-dark);
   border-color: var(--color-primary-dark);
 }
 
 /* White button for use on the purple hero */
 .button--light {
-  background-color: #FFFFFF;
+  background: #FFFFFF;
   border-color: #FFFFFF;
   color: var(--color-primary);
 }
 
 .button--light:hover {
-  background-color: #EEF2FF;
+  background: #EEF2FF;
   border-color: #EEF2FF;
 }
 
@@ -272,7 +289,7 @@ main {
 }
 
 .button--secondary:hover {
-  background-color: var(--color-background);
+  background-color: var(--color-surface-soft);
 }
 
 .button--danger {
@@ -299,8 +316,8 @@ main {
   padding: var(--space-3);
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.07);
 }
 
 .card--spaced {
@@ -325,7 +342,7 @@ main {
 }
 
 /* ==========================================
-   Footer (shared by every page that has one)
+   Footer (Homepage)
    ========================================== */
 
 .site-footer {
@@ -356,10 +373,10 @@ main {
 
 /* ==========================================
    App layout: sidebar + content
-   (shared by App, My Tasks, Calendar, My Progress)
+   (the sidebar itself is built by layout.js)
    ========================================== */
 
-/* Mobile: sidebar on top, content below */
+/* Mobile: sidebar bar on top, content below */
 .app-layout {
   flex: 1;
   display: flex;
@@ -367,26 +384,63 @@ main {
 }
 
 .sidebar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-2);
   background: var(--gradient-primary);
+  color: var(--color-on-primary);
 }
 
-/* Reuse the logo and link styles from the Homepage navbar,
-   only changing the colors to suit the gradient background */
+/* Logo and the Menu button */
+.sidebar__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.sidebar__menu-button {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-on-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* On phones the menu is closed until the Menu button is pressed */
+.sidebar__menu {
+  display: none;
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.sidebar--open .sidebar__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .sidebar .site-logo {
   color: var(--color-on-primary);
 }
 
+.sidebar .nav-list {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
 .sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: var(--color-on-primary);
 }
 
 .sidebar .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.14);
   color: var(--color-on-primary);
 }
 
@@ -396,11 +450,55 @@ main {
   color: var(--color-primary);
 }
 
+.sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.sidebar__user {
+  margin: 0;
+  font-size: var(--font-size-small);
+}
+
+.sidebar__logout {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sidebar__logout:hover {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* The keyboard outline must be white to be visible on the purple sidebar */
+.sidebar :focus-visible {
+  outline-color: var(--color-on-primary);
+}
+
 /* min-width: 0 stops wide content from pushing the page sideways */
 .app-main {
   flex: 1;
   min-width: 0;
   padding: var(--space-3) var(--space-2);
+}
+
+/* Heading on the left, main button on the right */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .page-title {
@@ -410,32 +508,46 @@ main {
 }
 
 .page-subtitle {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   color: var(--color-text-muted);
 }
 
-/* Desktop: sidebar on the left, links stacked in a column */
+/* Desktop: sidebar fixed on the left, menu always open */
 @media (min-width: 900px) {
   .app-layout {
     flex-direction: row;
   }
 
   .sidebar {
-    width: 240px;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
     flex-shrink: 0;
-    align-items: stretch;
-    gap: var(--space-3);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
     padding: var(--space-3) var(--space-2);
   }
 
-  .sidebar .nav-list {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
+  .sidebar__bar {
+    padding: 0 var(--space-1) var(--space-2);
   }
 
-  .sidebar .nav-link {
-    display: block;
+  .sidebar__menu-button {
+    display: none;
+  }
+
+  .sidebar__menu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: 0;
+  }
+
+  .sidebar__footer {
+    margin-top: auto;
   }
 
   .app-main {
@@ -444,7 +556,7 @@ main {
 }
 
 /* ==========================================
-   Summary cards (Dashboard and My Progress)
+   Summary cards (Dashboard and Completed / History)
    ========================================== */
 
 /* 1 column on phones, 2 on tablets, 4 on wide screens */
@@ -501,7 +613,7 @@ main {
   }
 }
 
-/* Title on the left, "View all" link on the right */
+/* Title on the left, link on the right */
 .panel-header {
   display: flex;
   justify-content: space-between;
@@ -525,7 +637,7 @@ main {
 }
 
 /* ==========================================
-   Progress bar (Dashboard and My Progress)
+   Progress bar (Dashboard and Completed / History)
    ========================================== */
 
 .progress-percentage {
@@ -535,7 +647,7 @@ main {
   line-height: 1.2;
 }
 
-/* The grey track the colored fill sits inside */
+/* The track the colored fill sits inside */
 .progress-bar {
   width: 100%;
   height: 16px;
@@ -559,7 +671,64 @@ main {
 }
 
 /* ==========================================
-   Task list (short lists on Dashboard, Calendar, My Progress)
+   Task badges: subject chip, status, priority
+   (the words are always shown, so color is never the only clue)
+   ========================================== */
+
+/* The chip takes its color from the task's subject, set by JavaScript */
+.subject-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--subject-color, #475569);
+  color: #FFFFFF;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.badge--completed,
+.badge--low {
+  background-color: var(--color-success-bg);
+  border-color: transparent;
+  color: var(--color-success);
+}
+
+.badge--overdue,
+.badge--high {
+  background-color: var(--color-danger-bg);
+  border-color: transparent;
+  color: var(--color-danger);
+}
+
+.badge--in-progress {
+  background-color: var(--color-info-bg);
+  border-color: transparent;
+  color: var(--color-info);
+}
+
+.badge--medium {
+  background-color: var(--color-warning-bg);
+  border-color: transparent;
+  color: var(--color-warning);
+}
+
+/* ==========================================
+   Short task list (Dashboard, Workload, History)
    ========================================== */
 
 .task-list {
@@ -583,49 +752,188 @@ main {
 }
 
 .task-list__name {
-  margin: 0;
+  margin: 0 0 4px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.task-list__details {
-  margin: 0;
+/* Row of chips and small text under a task title */
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
 }
 
 /* ==========================================
-   Status badge: Pending / Completed / Overdue
-   (the word is always shown, so color is never the only clue)
+   Full task rows (My Tasks and Completed / History)
    ========================================== */
 
-.status-badge {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background-color: var(--color-background);
+.task-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Mobile: details on top, buttons below */
+.task-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.task-item__info {
+  min-width: 0;
+}
+
+.task-item__title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-item__description {
+  display: -webkit-box;
+  margin: 0 0 8px;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  font-weight: 600;
-  line-height: 1.5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
-.status-badge--completed {
-  background-color: var(--color-success-bg);
-  border-color: transparent;
-  color: var(--color-success);
+.task-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 
-.status-badge--overdue {
-  background-color: var(--color-danger-bg);
-  border-color: transparent;
-  color: var(--color-danger);
+@media (min-width: 640px) {
+  .task-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .task-item__actions {
+    flex-shrink: 0;
+    justify-content: flex-end;
+  }
+}
+
+.empty-state {
+  text-align: center;
+}
+
+.empty-state__title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 /* ==========================================
-   Theme toggle button (sits in the sidebar or navbar)
+   Forms (task dialog, subjects, search, settings, login)
+   ========================================== */
+
+.form-field label,
+.form-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.form-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+textarea.form-input {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.form-input[aria-invalid="true"] {
+  border: 2px solid var(--color-danger);
+}
+
+.form-error {
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.form-hint {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+@media (min-width: 640px) {
+  .form-grid--two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ==========================================
+   Pop-up window (add / edit task)
+   ========================================== */
+
+.dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  overflow-y: auto;
+}
+
+.dialog::backdrop {
+  background-color: rgba(30, 27, 75, 0.55);
+}
+
+.dialog__title {
+  margin: 0 0 var(--space-2);
+  font-size: 1.35rem;
+}
+
+.dialog .form-actions {
+  align-items: center;
+}
+
+.dialog__spacer {
+  flex: 1;
+}
+
+/* ==========================================
+   Theme toggle button (sidebar and Homepage navbar)
    ========================================== */
 
 .theme-toggle {
@@ -645,29 +953,19 @@ main {
 }
 
 .theme-toggle:hover {
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-/* The keyboard outline must be white to be visible on the purple sidebar */
-.sidebar :focus-visible {
-  outline-color: var(--color-on-primary);
-}
-
-/* Desktop: push the toggle to the bottom of the sidebar */
-@media (min-width: 900px) {
-  .sidebar .theme-toggle {
-    margin-top: auto;
-  }
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 /* On the white Homepage navbar the toggle uses the link color instead of white */
-.site-header .theme-toggle {
+.site-header .theme-toggle,
+.auth-card .theme-toggle {
   border-color: var(--color-link);
   color: var(--color-link);
 }
 
-.site-header .theme-toggle:hover {
-  background-color: var(--color-background);
+.site-header .theme-toggle:hover,
+.auth-card .theme-toggle:hover {
+  background-color: var(--color-surface-soft);
 }
 
 /* Respect people who ask their device for less motion */

@@ -1,208 +1,427 @@
 /* ==========================================
    StudyBuddy - calendar.js
-   The Calendar page: a month grid, previous/next month,
-   today highlighted, tasks on their due dates, and the
-   tasks of the date the student selects.
-   The tasks come from task-data.js (the same data as every page).
+   The Calendar page with Month, Week, and Day views.
+   - Tasks appear on their due dates, colored by subject.
+   - Click a date to add a task. Click a task to view or edit it.
+   - On phones, tapping a date opens that day instead (the month is small).
+   The tasks and subjects come from the same saved data as every page.
    ========================================== */
 
-const calendarTitle = document.getElementById("calendar-title");
-const calendarCaption = document.getElementById("calendar-caption");
-const calendarBody = document.getElementById("calendar-body");
-const selectedDateTitle = document.getElementById("selected-date-title");
-const selectedDateContent = document.getElementById("selected-date-content");
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MAX_ENTRIES_IN_MONTH_CELL = 2;
 
+const calendarSettings = getSettings();
+const phoneQuery = window.matchMedia("(max-width: 767px)");
 const todayText = getTodayAsText();
-const todayDate = new Date();
 
-// The month being shown. monthIndex 0 = January, 11 = December.
-let viewYear = todayDate.getFullYear();
-let viewMonthIndex = todayDate.getMonth();
+// The view being shown, and a date inside the period being shown.
+let viewMode = calendarSettings.calendarView;
+let anchorDateText = todayText;
 
-// The date whose tasks are listed below the calendar.
-let selectedDateText = todayText;
+const calendarTitle = document.getElementById("calendar-title");
+const calendarView = document.getElementById("calendar-view");
 
-/* ---------- Calendar maths ---------- */
+/* ---------- Small helpers ---------- */
 
-// How many days a month has. Day 0 of the NEXT month is the last day of this one,
-// which works for 28, 29, 30, and 31 day months (including leap years).
-function getDaysInMonth(year, monthIndex) {
-  return new Date(year, monthIndex + 1, 0).getDate();
+function getCalendarTasksByDate() {
+  return getTasksByDate(calendarSettings.showCompletedOnCalendar);
 }
 
-// Which weekday the 1st falls on: 0 = Sunday ... 6 = Saturday.
-function getFirstWeekday(year, monthIndex) {
-  return new Date(year, monthIndex, 1).getDay();
+function refreshCalendar() {
+  renderCalendarPage();
 }
 
-/* ---------- Drawing the calendar ---------- */
+function openAddTask(dateText) {
+  openTaskForm({ dueDate: dateText, onSaved: refreshCalendar });
+}
 
-// Builds the button for one day of the month.
-function createDayButton(day, tasksByDate) {
-  const dateText = makeDateText(viewYear, viewMonthIndex, day);
-  const tasksOnDate = tasksByDate[dateText] || [];
+function openEditTask(taskId) {
+  const task = getAllTasks().find((savedTask) => savedTask.id === taskId);
 
+  if (task !== undefined) {
+    openTaskForm({ task, onSaved: refreshCalendar });
+  }
+}
+
+function createElementWithText(tagName, className, text) {
+  const element = document.createElement(tagName);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+// The Sunday that starts the week containing a date.
+function getWeekStartText(dateText) {
+  return addDaysToDateText(dateText, -parseDateText(dateText).getDay());
+}
+
+/* ---------- Task entries (the colored buttons) ---------- */
+
+// Builds one colored entry. "large" is used in the Day view.
+function createCalendarEntry(task, large = false) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "calendar-day";
-  button.dataset.date = dateText;
+  button.className = "calendar-entry";
+  button.dataset.action = "entry";
+  button.dataset.taskId = task.id;
+  button.style.setProperty("--subject-color", getSubjectColor(task.subjectId));
 
-  if (dateText === todayText) {
-    button.classList.add("calendar-day--today");
-    button.setAttribute("aria-current", "date");
+  if (large) {
+    button.classList.add("calendar-entry--large");
+  }
+  if (isTaskCompleted(task)) {
+    button.classList.add("calendar-entry--completed");
+  } else if (isTaskOverdue(task)) {
+    button.classList.add("calendar-entry--overdue");
   }
 
-  if (dateText === selectedDateText) {
-    button.classList.add("calendar-day--selected");
-  }
-  button.setAttribute("aria-pressed", dateText === selectedDateText ? "true" : "false");
+  const subjectName = getSubjectName(task.subjectId);
+  const statusText = isTaskCompleted(task) ? ", completed" : isTaskOverdue(task) ? ", overdue" : "";
+  button.setAttribute("aria-label", `${task.title}, ${subjectName}, due ${formatLongDate(task.dueDate)}${statusText}. Select to view or edit.`);
 
-  // Screen readers read this instead of the pieces inside the button.
-  const taskWord = tasksOnDate.length === 1 ? "task" : "tasks";
-  const taskSummary = tasksOnDate.length === 0 ? "no tasks" : `${tasksOnDate.length} ${taskWord}`;
-  button.setAttribute("aria-label", `${formatLongDate(dateText)}, ${taskSummary}`);
+  const subjectLine = large
+    ? `${subjectName} · ${TASK_PRIORITY_LABELS[task.priority]} priority · ${isTaskOverdue(task) ? "Overdue" : TASK_STATUS_LABELS[task.status]}`
+    : subjectName;
 
-  const numberElement = document.createElement("span");
-  numberElement.className = "calendar-day__number";
-  numberElement.textContent = day;
-  button.append(numberElement);
-
-  if (tasksOnDate.length > 0) {
-    // Phones show a count badge...
-    const countElement = document.createElement("span");
-    countElement.className = "calendar-day__count";
-    countElement.setAttribute("aria-hidden", "true");
-    countElement.textContent = tasksOnDate.length;
-    button.append(countElement);
-
-    // ...larger screens show up to two task names.
-    tasksOnDate.slice(0, 2).forEach((task) => {
-      const taskElement = document.createElement("span");
-      taskElement.className = "calendar-day__task";
-      taskElement.setAttribute("aria-hidden", "true");
-      taskElement.textContent = task.name;
-
-      if (task.completed) {
-        taskElement.classList.add("calendar-day__task--completed");
-      } else if (isTaskOverdue(task)) {
-        taskElement.classList.add("calendar-day__task--overdue");
-      }
-
-      button.append(taskElement);
-    });
-
-    if (tasksOnDate.length > 2) {
-      const moreElement = document.createElement("span");
-      moreElement.className = "calendar-day__task";
-      moreElement.setAttribute("aria-hidden", "true");
-      moreElement.textContent = `+${tasksOnDate.length - 2} more`;
-      button.append(moreElement);
-    }
-  }
+  button.append(
+    createElementWithText("span", "calendar-entry__title", task.title),
+    createElementWithText("span", "calendar-entry__subject", subjectLine)
+  );
 
   return button;
 }
 
-// Draws the whole month grid.
-function renderCalendar() {
-  const tasksByDate = getTasksByDate();
-  const daysInMonth = getDaysInMonth(viewYear, viewMonthIndex);
-  const firstWeekday = getFirstWeekday(viewYear, viewMonthIndex);
+/* ---------- Month view ---------- */
+
+// Builds the cell for one day of the month.
+function createMonthCell(dateText, dayNumber, tasks) {
+  const cellContent = document.createElement("div");
+  cellContent.className = "calendar-cell";
+
+  if (dateText === todayText) {
+    cellContent.classList.add("calendar-cell--today");
+  }
+
+  const dateButton = createElementWithText("button", "calendar-cell__date", dayNumber);
+  dateButton.type = "button";
+  dateButton.dataset.action = "date";
+  dateButton.dataset.date = dateText;
+  dateButton.setAttribute(
+    "aria-label",
+    `${phoneQuery.matches ? "Open" : "Add a task on"} ${formatLongDate(dateText)}${dateText === todayText ? " (today)" : ""}`
+  );
+  cellContent.append(dateButton);
+
+  // Phones: one dot for each task.
+  const dots = document.createElement("div");
+  dots.className = "calendar-dots";
+  dots.setAttribute("aria-hidden", "true");
+  tasks.slice(0, 6).forEach((task) => {
+    const dot = document.createElement("span");
+    dot.className = isTaskCompleted(task) ? "calendar-dot calendar-dot--completed" : "calendar-dot";
+    dot.style.setProperty("--subject-color", getSubjectColor(task.subjectId));
+    dots.append(dot);
+  });
+  cellContent.append(dots);
+
+  // Larger screens: the first two tasks by name, then "+N more".
+  const entries = document.createElement("div");
+  entries.className = "calendar-entries";
+  tasks.slice(0, MAX_ENTRIES_IN_MONTH_CELL).forEach((task) => entries.append(createCalendarEntry(task)));
+
+  if (tasks.length > MAX_ENTRIES_IN_MONTH_CELL) {
+    const moreButton = createElementWithText("button", "calendar-more", `+${tasks.length - MAX_ENTRIES_IN_MONTH_CELL} more`);
+    moreButton.type = "button";
+    moreButton.dataset.action = "more";
+    moreButton.dataset.date = dateText;
+    moreButton.setAttribute("aria-label", `Show all ${tasks.length} tasks on ${formatLongDate(dateText)}`);
+    entries.append(moreButton);
+  }
+
+  cellContent.append(entries);
+  return cellContent;
+}
+
+function renderMonthView() {
+  const anchorDate = parseDateText(anchorDateText);
+  const year = anchorDate.getFullYear();
+  const monthIndex = anchorDate.getMonth();
+  const tasksByDate = getCalendarTasksByDate();
+
+  // Day 0 of the NEXT month is the last day of this one (works for 28, 29, 30, and 31 days).
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const firstWeekday = new Date(year, monthIndex, 1).getDay();
   const weekCount = Math.ceil((firstWeekday + daysInMonth) / 7);
 
-  const monthName = new Date(viewYear, viewMonthIndex, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
+  const table = document.createElement("table");
+  table.className = "calendar-table";
+
+  const caption = createElementWithText("caption", "visually-hidden", `Calendar for ${calendarTitle.textContent}`);
+  const headRow = document.createElement("tr");
+  WEEKDAY_NAMES.forEach((weekday) => {
+    const header = createElementWithText("th", "", weekday);
+    header.scope = "col";
+    headRow.append(header);
   });
-  calendarTitle.textContent = monthName;
-  calendarCaption.textContent = `Calendar for ${monthName}`;
 
-  calendarBody.replaceChildren();
+  const head = document.createElement("thead");
+  head.append(headRow);
 
+  const body = document.createElement("tbody");
   let dayNumber = 1;
 
   for (let weekIndex = 0; weekIndex < weekCount; weekIndex++) {
-    const weekRow = document.createElement("tr");
+    const row = document.createElement("tr");
 
     for (let weekdayIndex = 0; weekdayIndex < 7; weekdayIndex++) {
       const cell = document.createElement("td");
-      const cellNumber = weekIndex * 7 + weekdayIndex;
 
       // Cells before the 1st and after the last day stay empty.
-      if (cellNumber >= firstWeekday && dayNumber <= daysInMonth) {
-        cell.append(createDayButton(dayNumber, tasksByDate));
+      if (weekIndex * 7 + weekdayIndex >= firstWeekday && dayNumber <= daysInMonth) {
+        const dateText = makeDateText(year, monthIndex, dayNumber);
+        cell.append(createMonthCell(dateText, dayNumber, tasksByDate[dateText] || []));
         dayNumber += 1;
       }
 
-      weekRow.append(cell);
+      row.append(cell);
     }
 
-    calendarBody.append(weekRow);
+    body.append(row);
   }
+
+  table.append(caption, head, body);
+  calendarView.replaceChildren(table);
 }
 
-// Lists the tasks of the selected date under the calendar.
-function showSelectedDate() {
-  const tasksByDate = getTasksByDate();
+/* ---------- Week view ---------- */
 
-  selectedDateTitle.textContent = `Tasks on ${formatLongDate(selectedDateText)}`;
+function renderWeekView() {
+  const weekStartText = getWeekStartText(anchorDateText);
+  const tasksByDate = getCalendarTasksByDate();
+  const grid = document.createElement("div");
+  grid.className = "week-grid";
+
+  for (let offset = 0; offset < 7; offset++) {
+    const dateText = addDaysToDateText(weekStartText, offset);
+    const tasks = tasksByDate[dateText] || [];
+
+    const day = document.createElement("section");
+    day.className = dateText === todayText ? "week-day week-day--today" : "week-day";
+    day.setAttribute("aria-label", formatLongDate(dateText));
+
+    const header = document.createElement("div");
+    header.className = "week-day__header";
+    header.append(createElementWithText("span", "", `${formatShortWeekday(dateText)}, ${formatDayMonth(dateText)}`));
+
+    const addButton = createElementWithText("button", "add-day-button", "+");
+    addButton.type = "button";
+    addButton.dataset.action = "add";
+    addButton.dataset.date = dateText;
+    addButton.setAttribute("aria-label", `Add a task on ${formatLongDate(dateText)}`);
+    header.append(addButton);
+
+    const entries = document.createElement("div");
+    entries.className = "week-day__entries";
+
+    if (tasks.length === 0) {
+      entries.append(createElementWithText("p", "week-day__empty", "No tasks"));
+    }
+    tasks.forEach((task) => entries.append(createCalendarEntry(task)));
+
+    day.append(header, entries);
+    grid.append(day);
+  }
+
+  calendarView.replaceChildren(grid);
+}
+
+/* ---------- Day view ---------- */
+
+function renderDayView() {
+  const tasks = getCalendarTasksByDate()[anchorDateText] || [];
+
+  const header = document.createElement("div");
+  header.className = "day-view__header";
+  header.append(createElementWithText("h3", "day-view__title", `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} due`));
+
+  const addButton = createElementWithText("button", "button button--primary button--small", "+ Add task on this date");
+  addButton.type = "button";
+  addButton.dataset.action = "add";
+  addButton.dataset.date = anchorDateText;
+  header.append(addButton);
+
+  const container = document.createElement("div");
+  container.append(header);
+
+  if (tasks.length === 0) {
+    container.append(createElementWithText("p", "empty-message", "No tasks are due on this date."));
+  } else {
+    const list = document.createElement("ul");
+    list.className = "day-view__list";
+
+    tasks.forEach((task) => {
+      const item = document.createElement("li");
+      item.append(createCalendarEntry(task, true));
+      list.append(item);
+    });
+
+    container.append(list);
+  }
+
+  calendarView.replaceChildren(container);
+}
+
+/* ---------- Title, buttons, and legend ---------- */
+
+function getTitleText() {
+  if (viewMode === "month") {
+    return parseDateText(anchorDateText).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  }
+
+  if (viewMode === "week") {
+    const weekStartText = getWeekStartText(anchorDateText);
+    const weekEndText = addDaysToDateText(weekStartText, 6);
+    return `${formatDayMonth(weekStartText)} – ${formatDayMonth(weekEndText)}, ${weekEndText.slice(0, 4)}`;
+  }
+
+  return formatLongDate(anchorDateText);
+}
+
+function updateViewButtons() {
+  document.querySelectorAll("button[data-view]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.view === viewMode));
+  });
+}
+
+// The color legend: one entry for each of the student's subjects.
+function renderLegend() {
+  const legend = document.getElementById("calendar-legend");
+  const subjects = getSubjects();
+
+  legend.replaceChildren();
+
+  if (subjects.length === 0) {
+    legend.append(createElementWithText("li", "calendar-legend__item", "No subjects yet. Add some in My Subjects."));
+    return;
+  }
+
+  subjects.forEach((subject) => {
+    const item = document.createElement("li");
+    item.className = "calendar-legend__item";
+
+    const dot = document.createElement("span");
+    dot.className = "calendar-legend__dot";
+    dot.style.setProperty("--subject-color", subject.color);
+    dot.setAttribute("aria-hidden", "true");
+
+    item.append(dot, document.createTextNode(subject.name));
+    legend.append(item);
+  });
+}
+
+// Fills the "Upcoming deadlines" panel under the calendar.
+function showUpcomingDeadlines() {
   renderTaskList(
-    selectedDateContent,
-    tasksByDate[selectedDateText] || [],
-    "No tasks are due on this date.",
-    true
+    document.getElementById("upcoming-deadlines-content"),
+    getUpcomingTasks(),
+    "No upcoming deadlines. Click a date above to add a task.",
+    { showStatus: true }
   );
+}
+
+function renderCalendarPage() {
+  calendarTitle.textContent = getTitleText();
+  updateViewButtons();
+
+  if (viewMode === "month") {
+    renderMonthView();
+  } else if (viewMode === "week") {
+    renderWeekView();
+  } else {
+    renderDayView();
+  }
+
+  renderLegend();
+  showUpcomingDeadlines();
 }
 
 /* ---------- Buttons ---------- */
 
-// Moves to the previous (-1) or next (+1) month.
-function changeMonth(offset) {
-  // Date works out the year change for us: month 12 becomes January of next year.
-  const newMonth = new Date(viewYear, viewMonthIndex + offset, 1);
-  viewYear = newMonth.getFullYear();
-  viewMonthIndex = newMonth.getMonth();
+// Moves backwards (-1) or forwards (+1) by one month, week, or day.
+function moveCalendar(direction) {
+  if (viewMode === "month") {
+    // Date works out the year change for us: month 12 becomes January of next year.
+    const anchorDate = parseDateText(anchorDateText);
+    anchorDateText = dateToText(new Date(anchorDate.getFullYear(), anchorDate.getMonth() + direction, 1));
+  } else {
+    anchorDateText = addDaysToDateText(anchorDateText, direction * (viewMode === "week" ? 7 : 1));
+  }
 
-  // Select today if it is in this month, otherwise the 1st.
-  const todayIsInThisMonth =
-    viewYear === todayDate.getFullYear() && viewMonthIndex === todayDate.getMonth();
-  selectedDateText = todayIsInThisMonth ? todayText : makeDateText(viewYear, viewMonthIndex, 1);
-
-  renderCalendar();
-  showSelectedDate();
+  renderCalendarPage();
 }
 
-// One listener on the whole table handles every day button ("event delegation").
-function handleCalendarClick(event) {
-  const dayButton = event.target.closest("button[data-date]");
+// Shows a day in the Day view (used by "+N more" and by tapping a date on phones).
+function showDay(dateText) {
+  viewMode = "day";
+  anchorDateText = dateText;
+  renderCalendarPage();
+  calendarTitle.tabIndex = -1;
+  calendarTitle.focus();
+}
 
-  if (dayButton === null) {
+// One listener on the whole calendar handles every button inside it.
+function handleCalendarClick(event) {
+  const button = event.target.closest("button[data-action]");
+
+  if (button === null) {
     return;
   }
 
-  selectedDateText = dayButton.dataset.date;
-  renderCalendar();
-  showSelectedDate();
+  const action = button.dataset.action;
 
-  // The grid was redrawn, so put the keyboard focus back on the chosen day.
-  calendarBody.querySelector(`button[data-date="${selectedDateText}"]`).focus();
+  if (action === "date") {
+    if (phoneQuery.matches) {
+      showDay(button.dataset.date);
+    } else {
+      openAddTask(button.dataset.date);
+    }
+  } else if (action === "add") {
+    openAddTask(button.dataset.date);
+  } else if (action === "more") {
+    showDay(button.dataset.date);
+  } else if (action === "entry") {
+    openEditTask(Number(button.dataset.taskId));
+  }
 }
 
-function showCalendarPage() {
-  renderCalendar();
-  showSelectedDate();
-  showUpcomingDeadlines();
-}
+document.getElementById("previous-button").addEventListener("click", () => moveCalendar(-1));
+document.getElementById("next-button").addEventListener("click", () => moveCalendar(1));
+document.getElementById("today-button").addEventListener("click", () => {
+  anchorDateText = todayText;
+  renderCalendarPage();
+});
 
-document.getElementById("previous-month-button").addEventListener("click", () => changeMonth(-1));
-document.getElementById("next-month-button").addEventListener("click", () => changeMonth(1));
-calendarBody.addEventListener("click", handleCalendarClick);
+document.querySelectorAll("button[data-view]").forEach((button) => {
+  button.addEventListener("click", () => {
+    viewMode = button.dataset.view;
+    renderCalendarPage();
+  });
+});
 
-showCalendarPage();
+document.getElementById("add-task-button").addEventListener("click", () => {
+  openAddTask(viewMode === "day" ? anchorDateText : todayText);
+});
+
+calendarView.addEventListener("click", handleCalendarClick);
+
+// The date buttons change their meaning on phones, so draw again if the screen size crosses that line.
+phoneQuery.addEventListener("change", renderCalendarPage);
+
+renderCalendarPage();
 
 // If the page comes back from the browser's Back button, show fresh data.
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) {
-    showCalendarPage();
+    renderCalendarPage();
   }
 });

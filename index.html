@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="StudyBuddy is a student study planner that helps you organize school tasks, manage deadlines, and track your progress.">
-  <title>StudyBuddy | Student Study Planner</title>
+  <meta name="description" content="StudyBuddy is a student study planner that organizes tasks by subject, shows deadlines on a color-coded calendar, and tracks your workload.">
+  <title>Student Study Planner | StudyBuddy</title>
 
-  <!-- Shared styles first, then styles used only by this page -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/homepage.css">
 
@@ -14,7 +13,7 @@
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="home">
   <!-- Lets keyboard users jump straight past the navigation -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
@@ -28,17 +27,19 @@
         <nav aria-label="Main navigation">
           <ul class="nav-list">
             <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
-            <li><a class="nav-link" href="app.html">Dashboard</a></li>
-            <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
-            <li><a class="nav-link" href="calendar.html">Calendar</a></li>
-            <li><a class="nav-link" href="progress.html">My Progress</a></li>
+            <li data-logged-in-only hidden><a class="nav-link" href="app.html">Dashboard</a></li>
           </ul>
         </nav>
 
-        <button class="theme-toggle" id="theme-toggle" type="button">
-          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
-          <span id="theme-toggle-label">Dark mode</span>
-        </button>
+        <div class="site-header__buttons">
+          <a class="button button--secondary button--small" href="login.html" data-logged-out-only>Log in</a>
+          <a class="button button--primary button--small" href="signup.html" data-logged-out-only>Sign up</a>
+          <a class="button button--primary button--small" href="app.html" data-logged-in-only hidden>Open dashboard</a>
+          <button class="theme-toggle" id="theme-toggle" type="button">
+            <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+            <span id="theme-toggle-label">Dark mode</span>
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -50,10 +51,14 @@
       <div class="container hero__inner">
         <h1 id="hero-title" class="hero__title">Plan smarter. Study with confidence.</h1>
         <p class="hero__description">
-          StudyBuddy helps you organize your school tasks, keep track of deadlines,
-          and see your progress, all in one place.
+          StudyBuddy organizes your school tasks by subject, shows your deadlines on a
+          color-coded calendar, and tells you when your workload is getting too heavy.
         </p>
-        <a class="button button--light" href="app.html">Get started!</a>
+        <div class="hero__buttons">
+          <a class="button button--light" href="signup.html" data-logged-out-only>Create a free account</a>
+          <a class="button button--outline-light" href="login.html" data-logged-out-only>Log in</a>
+          <a class="button button--light" href="app.html" data-logged-in-only hidden>Open your dashboard</a>
+        </div>
       </div>
     </section>
 
@@ -67,8 +72,8 @@
             <span class="card__icon" aria-hidden="true">🗂️</span>
             <h3 class="card__title">Stay organized</h3>
             <p class="card__text">
-              Keep all your school tasks and subjects in one place instead of
-              scattered notes and sticky papers.
+              Keep every assignment, quiz, and project in one place, sorted by subject
+              instead of scattered notes.
             </p>
           </div>
 
@@ -76,17 +81,15 @@
             <span class="card__icon" aria-hidden="true">⏰</span>
             <h3 class="card__title">Never miss a deadline</h3>
             <p class="card__text">
-              Give every task a due date and see what is coming up next, so
-              nothing catches you by surprise.
+              See what is due soon and what is overdue, so nothing catches you by surprise.
             </p>
           </div>
 
           <div class="card">
             <span class="card__icon" aria-hidden="true">📈</span>
-            <h3 class="card__title">See your progress</h3>
+            <h3 class="card__title">Avoid cramming</h3>
             <p class="card__text">
-              Check off finished tasks and watch your progress grow to stay
-              motivated.
+              Spot the busy days ahead of time and spread your work across the week.
             </p>
           </div>
         </div>
@@ -100,36 +103,34 @@
 
         <div class="features-grid">
           <div class="card">
-            <span class="card__icon" aria-hidden="true">📝</span>
-            <h3 class="card__title">My Tasks</h3>
+            <span class="card__icon" aria-hidden="true">🎨</span>
+            <h3 class="card__title">Subjects with colors</h3>
             <p class="card__text">
-              Add, edit, delete, and complete your school tasks with a subject
-              and due date.
-            </p>
-          </div>
-
-          <div class="card">
-            <span class="card__icon" aria-hidden="true">🔍</span>
-            <h3 class="card__title">Search and Filter</h3>
-            <p class="card__text">
-              Find a task by name or show only the tasks for one subject.
+              Add your own subjects and pick a color for each one. The color follows your tasks everywhere.
             </p>
           </div>
 
           <div class="card">
             <span class="card__icon" aria-hidden="true">📅</span>
-            <h3 class="card__title">Calendar</h3>
+            <h3 class="card__title">Color-coded calendar</h3>
             <p class="card__text">
-              See your tasks on their due dates and spot upcoming deadlines.
+              View deadlines by month, week, or day. Click a date to add a task.
+            </p>
+          </div>
+
+          <div class="card">
+            <span class="card__icon" aria-hidden="true">✅</span>
+            <h3 class="card__title">Completed history</h3>
+            <p class="card__text">
+              Finished tasks move to your history with their completion date, and can be restored.
             </p>
           </div>
 
           <div class="card">
             <span class="card__icon" aria-hidden="true">📊</span>
-            <h3 class="card__title">My Progress</h3>
+            <h3 class="card__title">Workload tracker</h3>
             <p class="card__text">
-              Track completed and remaining tasks with a progress bar and
-              percentage.
+              See at a glance whether the week ahead is light, moderate, or heavy.
             </p>
           </div>
         </div>
@@ -143,10 +144,15 @@
       <p class="site-footer__name"><span aria-hidden="true">📚</span> StudyBuddy</p>
       <p class="site-footer__text">
         A student study planner to help you organize tasks, manage deadlines,
-        and track your progress.
+        and track your workload. Accounts are a demonstration saved only in your browser.
       </p>
       <p class="site-footer__copy">&copy; 2026 StudyBuddy. All rights reserved.</p>
     </div>
   </footer>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/public-pages.js"></script>
 </body>
 </html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="settings">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
+  <div class="app-layout">
+    <main id="main-content" class="app-main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Settings</h1>
+          <p class="page-subtitle">These settings belong to your account only.</p>
+        </div>
+      </div>
+
+      <section class="card settings-card" aria-label="Settings">
+        <fieldset class="settings-group">
+          <legend>Appearance</legend>
+          <label class="choice"><input type="radio" name="theme" value="light"> Light mode</label>
+          <label class="choice"><input type="radio" name="theme" value="dark"> Dark mode</label>
+        </fieldset>
+
+        <div class="settings-group form-field">
+          <label for="calendar-view-select">Calendar opens in</label>
+          <select class="form-input" id="calendar-view-select">
+            <option value="month">Month view</option>
+            <option value="week">Week view</option>
+            <option value="day">Day view</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label class="choice">
+            <input type="checkbox" id="show-completed-checkbox">
+            Show completed tasks on the calendar
+          </label>
+        </div>
+
+        <p class="settings-status" id="settings-status" role="status"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/task-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

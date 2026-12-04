@@ -1,0 +1,197 @@
+/* ==========================================
+   StudyBuddy - Workload Tracker page styles
+   ========================================== */
+
+/* ---------- Light / Moderate / Heavy ---------- */
+
+.workload-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.workload-level__badge {
+  padding: 6px 20px;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.workload-level--light .workload-level__badge {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.workload-level--moderate .workload-level__badge {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.workload-level--heavy .workload-level__badge {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* Three bars that fill up: 1 = light, 2 = moderate, 3 = heavy */
+.workload-meter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: var(--space-2);
+}
+
+.workload-meter__segment {
+  height: 12px;
+  border-radius: 999px;
+  background-color: var(--color-border);
+}
+
+.workload-level--light .workload-meter__segment:nth-child(-n + 1) {
+  background-color: var(--color-success);
+}
+
+.workload-level--moderate .workload-meter__segment:nth-child(-n + 2) {
+  background-color: var(--color-warning);
+}
+
+.workload-level--heavy .workload-meter__segment {
+  background-color: var(--color-danger);
+}
+
+.workload-message {
+  margin: 0 0 var(--space-2);
+}
+
+.workload-help {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* The four small numbers under the level */
+.workload-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.workload-stat {
+  padding: var(--space-2);
+  border-radius: 12px;
+  background-color: var(--color-surface-soft);
+}
+
+.workload-stat__value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.workload-stat__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+@media (min-width: 768px) {
+  .workload-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* ---------- Next 7 days chart ---------- */
+
+.week-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.week-chart__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--font-size-small);
+}
+
+.week-chart__bar-area {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 110px;
+}
+
+.week-chart__bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 6px 6px 0 0;
+  background: var(--gradient-primary);
+}
+
+/* A day with 3 or more deadlines turns red and says "Busy" in words too */
+.week-chart__bar--busy {
+  background: var(--color-danger);
+}
+
+.week-chart__count {
+  font-weight: 700;
+}
+
+.week-chart__weekday {
+  font-weight: 600;
+}
+
+.week-chart__date {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.week-chart__busy {
+  min-height: 1.4em;
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---------- Pending tasks for each subject ---------- */
+
+.subject-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.subject-bar__top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.subject-bar__track {
+  height: 12px;
+  border-radius: 999px;
+  background-color: var(--color-border);
+  overflow: hidden;
+}
+
+.subject-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--subject-color);
+}

@@ -1,79 +1,125 @@
 /* ==========================================
    StudyBuddy - task-data.js
    Task rules shared by every page: adding, editing, deleting,
-   completing, searching, filtering, counting, and dates.
+   completing, restoring, searching, filtering, and counting.
    This file does NOT touch the screen (no HTML here).
+
+   Every task looks like this:
+   { id: 1764000000001, title: "Read chapter 4", description: "Pages 20-35",
+     subjectId: 1764000000002, dueDate: "2026-12-15",
+     priority: "medium",            // "low", "medium", or "high"
+     status: "todo",                // "todo", "in-progress", or "completed"
+     completedAt: null }            // "2026-12-10" once it is completed
    ========================================== */
 
-// Every task looks like this:
-// { id: 1764000000001, name: "Read chapter 4", subject: "Science",
-//   dueDate: "2026-12-15", completed: false }
+const MAX_TASK_TITLE_LENGTH = 100;
+const MAX_TASK_DESCRIPTION_LENGTH = 500;
 
-const MAX_TASK_NAME_LENGTH = 100;
-const MAX_SUBJECT_LENGTH = 40;
+const TASK_STATUS_LABELS = {
+  "todo": "To do",
+  "in-progress": "In progress",
+  "completed": "Completed",
+};
 
-/* ---------- Dates ---------- */
-
-// Builds "2026-12-05" from a year, a month number (0 = January), and a day.
-function makeDateText(year, monthIndex, day) {
-  const month = String(monthIndex + 1).padStart(2, "0");
-  const dayText = String(day).padStart(2, "0");
-
-  return `${year}-${month}-${dayText}`;
-}
-
-// Gives back today's date as text, in the same format as task due dates.
-function getTodayAsText() {
-  const today = new Date();
-  return makeDateText(today.getFullYear(), today.getMonth(), today.getDate());
-}
-
-// Turns "2026-12-05" into a real date. We build it from its parts because
-// new Date("2026-12-05") uses UTC time and can show the wrong day.
-function parseDateText(dateText) {
-  const [year, month, day] = dateText.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
-// Checks that a date like "2026-02-31" really exists.
-function isRealDate(dateText) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText)) {
-    return false;
-  }
-
-  const date = parseDateText(dateText);
-  return makeDateText(date.getFullYear(), date.getMonth(), date.getDate()) === dateText;
-}
-
-// Turns "2026-12-05" into friendly text like "Dec 5, 2026".
-function formatDueDate(dateText) {
-  return parseDateText(dateText).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-// Turns "2026-12-05" into long text like "Saturday, December 5, 2026".
-function formatLongDate(dateText) {
-  return parseDateText(dateText).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
+const TASK_PRIORITY_LABELS = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+};
 
 /* ---------- Reading tasks ---------- */
 
-// Gives back all saved tasks.
+// Gives back the logged-in account's tasks. Broken entries are ignored.
 function getAllTasks() {
-  return loadTasksFromStorage();
+  const savedTasks = readAccountData("tasks", []);
+
+  if (!Array.isArray(savedTasks)) {
+    return [];
+  }
+
+  const tasks = [];
+
+  savedTasks.forEach((savedTask) => {
+    if (savedTask === null || typeof savedTask !== "object") {
+      return;
+    }
+
+    // Support task records saved by older versions of StudyBuddy.
+    const rawTitle =
+      savedTask.title ??
+      savedTask.taskTitle ??
+      savedTask.taskName ??
+      savedTask.name;
+
+    const title = typeof rawTitle === "string" && rawTitle.trim() !== ""
+      ? rawTitle.trim()
+      : "Untitled task";
+
+    const rawDueDate =
+      savedTask.dueDate ?? savedTask.due_date ?? savedTask.deadline;
+
+    const dueDate =
+      typeof rawDueDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(rawDueDate)
+        ? rawDueDate
+        : getTodayAsText();
+
+    const numericId = Number(savedTask.id);
+    const id = Number.isSafeInteger(numericId) && numericId > 0
+      ? numericId
+      : createUniqueId(tasks);
+
+    const rawStatus = savedTask.status ?? savedTask.state ?? "todo";
+    const statusAliases = {
+      pending: "todo",
+      "in progress": "in-progress",
+      in_progress: "in-progress",
+      done: "completed",
+    };
+    const normalizedStatus = statusAliases[rawStatus] || rawStatus;
+
+    const rawSubjectId = Number(savedTask.subjectId);
+
+    tasks.push({
+      id,
+      title,
+      description:
+        typeof savedTask.description === "string" ? savedTask.description : "",
+      subjectId:
+        Number.isSafeInteger(rawSubjectId) && rawSubjectId > 0
+          ? rawSubjectId
+          : null,
+      dueDate,
+      priority: Object.prototype.hasOwnProperty.call(
+        TASK_PRIORITY_LABELS,
+        savedTask.priority
+      )
+        ? savedTask.priority
+        : "medium",
+      status: Object.prototype.hasOwnProperty.call(
+        TASK_STATUS_LABELS,
+        normalizedStatus
+      )
+        ? normalizedStatus
+        : "todo",
+      completedAt:
+        typeof savedTask.completedAt === "string" ? savedTask.completedAt : null,
+    });
+  });
+
+  return tasks;
+}
+
+function saveTasks(tasks) {
+  return writeAccountData("tasks", tasks);
+}
+
+function isTaskCompleted(task) {
+  return task.status === "completed";
 }
 
 // True when a task is not finished and its due date has passed.
 function isTaskOverdue(task) {
-  return task.completed === false && task.dueDate < getTodayAsText();
+  return !isTaskCompleted(task) && task.dueDate < getTodayAsText();
 }
 
 // Gives back a new list sorted by due date (soonest first).
@@ -84,22 +130,42 @@ function sortTasksByDueDate(tasks) {
   );
 }
 
-// Gives back how many tasks there are in total, completed, remaining, and overdue.
+// Tasks that are not completed yet, soonest due date first.
+function getActiveTasks() {
+  return sortTasksByDueDate(getAllTasks().filter((task) => !isTaskCompleted(task)));
+}
+
+// Completed tasks, most recently completed first.
+function getCompletedTasks() {
+  return getAllTasks()
+    .filter(isTaskCompleted)
+    .sort(
+      (firstTask, secondTask) =>
+        (secondTask.completedAt || "").localeCompare(firstTask.completedAt || "") ||
+        secondTask.id - firstTask.id
+    );
+}
+
+// Active tasks that are overdue, oldest first.
+function getOverdueTasks() {
+  return getActiveTasks().filter(isTaskOverdue);
+}
+
+// Gives back the numbers shown on the dashboard.
 function getTaskCounts() {
   const allTasks = getAllTasks();
-  const completedCount = allTasks.filter((task) => task.completed === true).length;
-  const overdueCount = allTasks.filter(isTaskOverdue).length;
+  const completed = allTasks.filter(isTaskCompleted).length;
 
   return {
     total: allTasks.length,
-    completed: completedCount,
-    remaining: allTasks.length - completedCount,
-    overdue: overdueCount,
+    active: allTasks.length - completed,
+    inProgress: allTasks.filter((task) => task.status === "in-progress").length,
+    completed,
+    overdue: allTasks.filter(isTaskOverdue).length,
   };
 }
 
-// Gives back the percentage of tasks completed, as a whole number from 0 to 100.
-// With no tasks at all it gives back 0 (this avoids dividing by zero).
+// The percentage of all tasks that are completed (0 when there are no tasks).
 function getProgressPercentage() {
   const taskCounts = getTaskCounts();
 
@@ -110,40 +176,20 @@ function getProgressPercentage() {
   return Math.round((taskCounts.completed / taskCounts.total) * 100);
 }
 
-// Gives back unfinished tasks due today or later, soonest first.
+// Active tasks due today or later, soonest first.
 function getUpcomingTasks(limit = 5) {
   const todayText = getTodayAsText();
-  const upcomingTasks = getAllTasks().filter(
-    (task) => task.completed === false && task.dueDate >= todayText
-  );
-
-  return sortTasksByDueDate(upcomingTasks).slice(0, limit);
-}
-
-// Gives back the newest unfinished tasks, newest first.
-// A bigger id means the task was added later.
-function getRecentTasks(limit = 5) {
-  return getAllTasks()
-    .filter((task) => task.completed === false)
-    .sort((firstTask, secondTask) => secondTask.id - firstTask.id)
+  return getActiveTasks()
+    .filter((task) => task.dueDate >= todayText)
     .slice(0, limit);
 }
 
-// Gives back every completed task, soonest due date first.
-function getCompletedTasks() {
-  return sortTasksByDueDate(getAllTasks().filter((task) => task.completed === true));
-}
-
-// Gives back every unfinished task, soonest due date first.
-function getRemainingTasks() {
-  return sortTasksByDueDate(getAllTasks().filter((task) => task.completed === false));
-}
-
 // Groups tasks by due date: { "2026-12-05": [task, task], ... }
-function getTasksByDate() {
+function getTasksByDate(includeCompleted = true) {
   const tasksByDate = {};
+  const tasks = includeCompleted ? getAllTasks() : getAllTasks().filter((task) => !isTaskCompleted(task));
 
-  sortTasksByDueDate(getAllTasks()).forEach((task) => {
+  sortTasksByDueDate(tasks).forEach((task) => {
     if (tasksByDate[task.dueDate] === undefined) {
       tasksByDate[task.dueDate] = [];
     }
@@ -155,30 +201,27 @@ function getTasksByDate() {
 
 /* ---------- Search and filter ---------- */
 
-// Gives back each subject once (ignoring upper/lower case), A to Z.
-function getSubjects() {
-  const subjectsByLowerCase = new Map();
-
-  getAllTasks().forEach((task) => {
-    const key = task.subject.toLowerCase();
-    if (!subjectsByLowerCase.has(key)) {
-      subjectsByLowerCase.set(key, task.subject);
-    }
-  });
-
-  return [...subjectsByLowerCase.values()].sort((first, second) => first.localeCompare(second));
-}
-
-// Keeps only tasks whose name contains the search text AND that match the subject.
-// An empty search or an empty subject means "do not filter on that".
-function filterTasks(tasks, searchText, subject) {
-  const search = searchText.trim().toLowerCase();
-  const wantedSubject = subject.trim().toLowerCase();
+// Keeps only tasks that match every choice:
+//   search    - text that must be in the task title (ignores upper/lower case)
+//   subjectId - a subject id as text, or "" for all subjects
+//   status    - "all", "todo", "in-progress", or "overdue"
+function filterTasks(tasks, choices) {
+  const search = (choices.search || "").trim().toLowerCase();
+  const subjectText = choices.subjectId || "";
+  const status = choices.status || "all";
 
   return tasks.filter((task) => {
-    const nameMatches = search === "" || task.name.toLowerCase().includes(search);
-    const subjectMatches = wantedSubject === "" || task.subject.toLowerCase() === wantedSubject;
-    return nameMatches && subjectMatches;
+    const titleMatches = search === "" || task.title.toLowerCase().includes(search);
+    const subjectMatches = subjectText === "" || String(task.subjectId) === subjectText;
+
+    let statusMatches = true;
+    if (status === "overdue") {
+      statusMatches = isTaskOverdue(task);
+    } else if (status !== "all") {
+      statusMatches = task.status === status;
+    }
+
+    return titleMatches && subjectMatches && statusMatches;
   });
 }
 
@@ -188,19 +231,20 @@ function filterTasks(tasks, searchText, subject) {
 // an empty object means everything is fine.
 function validateTaskInput(input) {
   const errors = {};
-  const name = input.name.trim();
-  const subject = input.subject.trim();
+  const title = input.title.trim();
 
-  if (name === "") {
-    errors.name = "Enter a task name.";
-  } else if (name.length > MAX_TASK_NAME_LENGTH) {
-    errors.name = `Task name must be ${MAX_TASK_NAME_LENGTH} characters or fewer.`;
+  if (title === "") {
+    errors.title = "Enter a task title.";
+  } else if (title.length > MAX_TASK_TITLE_LENGTH) {
+    errors.title = `Task title must be ${MAX_TASK_TITLE_LENGTH} characters or fewer.`;
   }
 
-  if (subject === "") {
-    errors.subject = "Enter a subject, for example Math.";
-  } else if (subject.length > MAX_SUBJECT_LENGTH) {
-    errors.subject = `Subject must be ${MAX_SUBJECT_LENGTH} characters or fewer.`;
+  if (input.description.trim().length > MAX_TASK_DESCRIPTION_LENGTH) {
+    errors.description = `Description must be ${MAX_TASK_DESCRIPTION_LENGTH} characters or fewer.`;
+  }
+
+  if (input.subjectId === "" || getSubjectById(Number(input.subjectId)) === undefined) {
+    errors.subjectId = "Choose a subject.";
   }
 
   if (input.dueDate === "") {
@@ -209,38 +253,48 @@ function validateTaskInput(input) {
     errors.dueDate = "Choose a valid due date.";
   }
 
+  if (!(input.priority in TASK_PRIORITY_LABELS)) {
+    errors.priority = "Choose a priority.";
+  }
+
+  if (!(input.status in TASK_STATUS_LABELS)) {
+    errors.status = "Choose a status.";
+  }
+
   return errors;
 }
 
 /* ---------- Changing tasks (each one saves automatically) ---------- */
 
-// Makes an id from the current time. If that id is already used, it adds 1.
-function createUniqueTaskId(tasks) {
-  let newId = Date.now();
-
-  while (tasks.some((task) => task.id === newId)) {
-    newId += 1;
+// Gives back the completion date that matches a status:
+// today when a task becomes completed, nothing when it is not completed.
+function getCompletionDateFor(status, previousCompletedAt) {
+  if (status !== "completed") {
+    return null;
   }
 
-  return newId;
+  return previousCompletedAt || getTodayAsText();
 }
 
-// Adds a new, unfinished task. Gives back the task, or null if saving failed.
+// Adds a task. Gives back the new task, or null if saving failed.
 function addTask(input) {
   const tasks = getAllTasks();
   const newTask = {
-    id: createUniqueTaskId(tasks),
-    name: input.name.trim(),
-    subject: input.subject.trim(),
+    id: createUniqueId(tasks),
+    title: input.title.trim(),
+    description: input.description.trim(),
+    subjectId: Number(input.subjectId),
     dueDate: input.dueDate,
-    completed: false,
+    priority: input.priority,
+    status: input.status,
+    completedAt: getCompletionDateFor(input.status, null),
   };
 
   tasks.push(newTask);
-  return saveTasksToStorage(tasks) ? newTask : null;
+  return saveTasks(tasks) ? newTask : null;
 }
 
-// Changes the name, subject, and due date of one task. Gives back true if it worked.
+// Changes a task. Gives back true if it worked.
 function updateTask(taskId, input) {
   const tasks = getAllTasks();
   const taskToUpdate = tasks.find((task) => task.id === taskId);
@@ -249,14 +303,18 @@ function updateTask(taskId, input) {
     return false;
   }
 
-  taskToUpdate.name = input.name.trim();
-  taskToUpdate.subject = input.subject.trim();
+  taskToUpdate.title = input.title.trim();
+  taskToUpdate.description = input.description.trim();
+  taskToUpdate.subjectId = Number(input.subjectId);
   taskToUpdate.dueDate = input.dueDate;
+  taskToUpdate.priority = input.priority;
+  taskToUpdate.completedAt = getCompletionDateFor(input.status, taskToUpdate.completedAt);
+  taskToUpdate.status = input.status;
 
-  return saveTasksToStorage(tasks);
+  return saveTasks(tasks);
 }
 
-// Removes one task. Gives back true if it worked.
+// Removes a task for good. Gives back true if it worked.
 function deleteTask(taskId) {
   const tasks = getAllTasks();
   const remainingTasks = tasks.filter((task) => task.id !== taskId);
@@ -265,18 +323,30 @@ function deleteTask(taskId) {
     return false;
   }
 
-  return saveTasksToStorage(remainingTasks);
+  return saveTasks(remainingTasks);
 }
 
-// Switches one task between completed and not completed. Gives back true if it worked.
-function toggleTaskCompleted(taskId) {
+// Changes only the status of one task. Gives back true if it worked.
+function setTaskStatus(taskId, newStatus) {
   const tasks = getAllTasks();
-  const taskToToggle = tasks.find((task) => task.id === taskId);
+  const taskToChange = tasks.find((task) => task.id === taskId);
 
-  if (taskToToggle === undefined) {
+  if (taskToChange === undefined) {
     return false;
   }
 
-  taskToToggle.completed = !taskToToggle.completed;
-  return saveTasksToStorage(tasks);
+  taskToChange.completedAt = getCompletionDateFor(newStatus, taskToChange.completedAt);
+  taskToChange.status = newStatus;
+
+  return saveTasks(tasks);
+}
+
+// Marks a task as done. It moves to the history with today's date.
+function completeTask(taskId) {
+  return setTaskStatus(taskId, "completed");
+}
+
+// Brings a completed task back to the active list (as "To do").
+function restoreTask(taskId) {
+  return setTaskStatus(taskId, "todo");
 }

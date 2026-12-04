@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="signup">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <main id="main-content" class="auth-page">
+    <div class="card auth-card">
+      <div class="auth-card__top">
+        <a class="site-logo" href="index.html"><span aria-hidden="true">📚</span> StudyBuddy</a>
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
+
+      <h1 class="auth-card__title">Create your account</h1>
+      <p class="auth-card__intro">Each account keeps its own tasks, subjects, and settings.</p>
+
+      <form class="auth-form" id="signup-form" novalidate>
+        <div class="form-field">
+          <label for="signup-name">Name</label>
+          <input class="form-input" id="signup-name" type="text" autocomplete="name" maxlength="50">
+          <p class="form-error" id="signup-name-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="signup-email">Email</label>
+          <input class="form-input" id="signup-email" type="email" autocomplete="email">
+          <p class="form-error" id="signup-email-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="signup-password">Password</label>
+          <input class="form-input" id="signup-password" type="password" autocomplete="new-password">
+          <p class="form-hint">At least 6 characters.</p>
+          <p class="form-error" id="signup-password-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="signup-confirm">Confirm password</label>
+          <input class="form-input" id="signup-confirm" type="password" autocomplete="new-password">
+          <p class="form-error" id="signup-confirm-error" hidden></p>
+        </div>
+
+        <p class="auth-message" id="signup-message" role="alert" hidden></p>
+        <button class="button button--primary" type="submit">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+
+      <p class="auth-note">
+        <strong>Demo only.</strong> This school project has no server. Accounts are saved in this
+        browser using localStorage and are <strong>not secure</strong>. Please do not use a real password.
+      </p>
+    </div>
+  </main>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/public-pages.js"></script>
+</body>
+</html>

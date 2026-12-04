@@ -1,0 +1,116 @@
+/* ==========================================
+   StudyBuddy - My Subjects page styles
+   ========================================== */
+
+.subject-form-card {
+  margin-bottom: var(--space-3);
+}
+
+/* The color choices: small colored squares you can pick with the mouse or keyboard */
+.color-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.color-choices legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.color-swatch {
+  position: relative;
+  display: inline-block;
+}
+
+/* The real radio button is hidden visually, but stays usable with the keyboard */
+.color-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.color-swatch__box {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--color-surface);
+  border-radius: 12px;
+  background-color: var(--swatch-color);
+  box-shadow: 0 0 0 1px var(--color-input-border);
+}
+
+/* The chosen color gets a ring and a check mark */
+.color-swatch input:checked + .color-swatch__box {
+  box-shadow: 0 0 0 3px var(--color-link);
+}
+
+.color-swatch input:checked + .color-swatch__box::after {
+  content: "✓";
+  display: block;
+  color: #FFFFFF;
+  font-weight: 700;
+  line-height: 38px;
+  text-align: center;
+}
+
+.color-swatch input:focus-visible + .color-swatch__box {
+  outline: 3px solid var(--color-link);
+  outline-offset: 3px;
+}
+
+/* One card per subject */
+.subject-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.subject-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-left: 8px solid var(--subject-color);
+}
+
+.subject-card__name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.subject-card__counts {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.subject-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+@media (min-width: 640px) {
+  .subject-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .subject-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

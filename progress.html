@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Progress | StudyBuddy</title>
+  <title>Completed / History | StudyBuddy</title>
 
   <link rel="stylesheet" href="css/style.css">
 
@@ -11,36 +11,18 @@
   <script src="js/storage.js"></script>
   <script src="js/theme.js"></script>
 </head>
-<body>
+<body data-page="history">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
   <div class="app-layout">
-
-    <!-- Sidebar navigation (the same on every app page) -->
-    <div class="sidebar">
-      <a class="site-logo" href="index.html">
-        <span aria-hidden="true">📚</span> StudyBuddy
-      </a>
-
-      <nav aria-label="Main navigation">
-        <ul class="nav-list">
-          <li><a class="nav-link" href="index.html">Home</a></li>
-          <li><a class="nav-link" href="app.html">Dashboard</a></li>
-          <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
-          <li><a class="nav-link" href="calendar.html">Calendar</a></li>
-          <li><a class="nav-link" href="progress.html" aria-current="page">My Progress</a></li>
-        </ul>
-      </nav>
-
-      <button class="theme-toggle" id="theme-toggle" type="button">
-        <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
-        <span id="theme-toggle-label">Dark mode</span>
-      </button>
-    </div>
-
     <main id="main-content" class="app-main">
-      <h1 class="page-title">My Progress</h1>
-      <p class="page-subtitle">See how much of your schoolwork is done.</p>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Completed / History</h1>
+          <p class="page-subtitle">Your progress and every task you have finished. Restore a task if you completed it by mistake.</p>
+        </div>
+      </div>
 
       <!-- Summary cards: numbers are filled in by JavaScript -->
       <section class="summary-grid" aria-label="Task summary">
@@ -49,24 +31,21 @@
           <p class="summary-card__value" id="total-tasks-value">0</p>
         </div>
         <div class="card summary-card">
-          <p class="summary-card__label">Completed tasks</p>
+          <p class="summary-card__label">Completed</p>
           <p class="summary-card__value" id="completed-tasks-value">0</p>
         </div>
         <div class="card summary-card">
-          <p class="summary-card__label">Remaining tasks</p>
+          <p class="summary-card__label">Remaining</p>
           <p class="summary-card__value" id="remaining-tasks-value">0</p>
         </div>
         <div class="card summary-card">
-          <p class="summary-card__label">Overdue tasks</p>
+          <p class="summary-card__label">Overdue</p>
           <p class="summary-card__value" id="overdue-tasks-value">0</p>
         </div>
       </section>
 
-      <!-- Overall progress: filled in by JavaScript -->
       <section class="card card--spaced" aria-labelledby="progress-title">
-        <div class="panel-header">
-          <h2 class="card__title" id="progress-title">Overall progress</h2>
-        </div>
+        <h2 class="card__title" id="progress-title">Overall progress</h2>
         <p class="progress-percentage" id="progress-percentage">0%</p>
         <div
           class="progress-bar"
@@ -82,24 +61,33 @@
         <p class="progress-caption" id="progress-caption">Tasks completed: 0 of 0</p>
       </section>
 
-      <div class="panel-grid">
-        <section class="card" aria-labelledby="completed-title">
-          <h2 class="card__title" id="completed-title">Completed tasks</h2>
-          <div id="completed-tasks-content"></div>
-        </section>
+      <section class="card--spaced" aria-labelledby="completed-title">
+        <h2 class="card__title" id="completed-title">Completed tasks</h2>
+        <p class="card__text" id="completed-count-text" role="status"></p>
+        <ul class="task-items" id="completed-list"></ul>
 
-        <section class="card" aria-labelledby="remaining-title">
-          <h2 class="card__title" id="remaining-title">Remaining tasks</h2>
-          <div id="remaining-tasks-content"></div>
-        </section>
-      </div>
+        <div class="card empty-state" id="completed-empty-state" hidden>
+          <p class="empty-state__title">No completed tasks yet</p>
+          <p class="card__text">When you complete a task in My Tasks, it is saved here with its completion date.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="still-title">
+        <div class="panel-header">
+          <h2 class="card__title" id="still-title">Still to do</h2>
+          <a class="panel-link" href="tasks.html">My Tasks</a>
+        </div>
+        <div id="still-to-do-content"></div>
+      </section>
     </main>
-
   </div>
 
-  <!-- storage.js and theme.js are already loaded in the head -->
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
   <script src="js/task-data.js"></script>
   <script src="js/task-ui.js"></script>
+  <script src="js/layout.js"></script>
   <script src="js/progress.js"></script>
 </body>
 </html>

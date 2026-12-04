@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/account.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="profile">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
+  <div class="app-layout">
+    <main id="main-content" class="app-main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Profile</h1>
+          <p class="page-subtitle">Your account details.</p>
+        </div>
+      </div>
+
+      <section class="card settings-card card--spaced" aria-label="Your profile">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profile-avatar" aria-hidden="true"></div>
+          <div>
+            <h2 class="profile-name" id="profile-name"></h2>
+            <p class="profile-details" id="profile-email"></p>
+            <p class="profile-details" id="profile-joined"></p>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <p class="profile-stat__value" id="profile-stat-tasks">0</p>
+            <p class="profile-stat__label">Tasks</p>
+          </div>
+          <div class="profile-stat">
+            <p class="profile-stat__value" id="profile-stat-completed">0</p>
+            <p class="profile-stat__label">Completed</p>
+          </div>
+          <div class="profile-stat">
+            <p class="profile-stat__value" id="profile-stat-subjects">0</p>
+            <p class="profile-stat__label">Subjects</p>
+          </div>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <div class="form-field">
+            <label for="profile-name-input">Your name</label>
+            <input class="form-input" id="profile-name-input" type="text" maxlength="50" autocomplete="name">
+            <p class="form-error" id="profile-name-error" hidden></p>
+          </div>
+
+          <div class="form-actions">
+            <button class="button button--primary" type="submit">Save name</button>
+          </div>
+          <p class="settings-status" id="profile-status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card settings-card" aria-labelledby="switch-title">
+        <h2 class="card__title" id="switch-title">Switch accounts</h2>
+        <p class="card__text">Log out and sign in with a different account. Each account keeps its own tasks, subjects, and settings.</p>
+        <div class="form-actions">
+          <button class="button button--secondary" id="profile-logout-button" type="button">Log out</button>
+        </div>
+        <p class="profile-note">
+          Demo only: accounts are saved in this browser's localStorage and are not secure.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/task-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

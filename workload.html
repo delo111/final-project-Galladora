@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workload Tracker | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/workload.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body data-page="workload">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- layout.js builds the sidebar here and sends visitors who are not logged in to the login page -->
+  <div class="app-layout">
+    <main id="main-content" class="app-main">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Workload Tracker</h1>
+          <p class="page-subtitle">See if the week ahead is light, moderate, or heavy, so you can plan before you cram.</p>
+        </div>
+      </div>
+
+      <section class="card card--spaced workload-level--light" id="workload-level-card" aria-labelledby="workload-level-title">
+        <h2 class="visually-hidden" id="workload-level-title">Workload level</h2>
+        <div class="workload-level">
+          <span class="workload-level__badge" id="workload-level-text">Light workload</span>
+        </div>
+        <div class="workload-meter" aria-hidden="true">
+          <span class="workload-meter__segment"></span>
+          <span class="workload-meter__segment"></span>
+          <span class="workload-meter__segment"></span>
+        </div>
+        <p class="workload-message" id="workload-message"></p>
+
+        <div class="workload-stats">
+          <div class="workload-stat">
+            <p class="workload-stat__value" id="stat-due-today">0</p>
+            <p class="workload-stat__label">Due today</p>
+          </div>
+          <div class="workload-stat">
+            <p class="workload-stat__value" id="stat-due-week">0</p>
+            <p class="workload-stat__label">Due in the next 7 days</p>
+          </div>
+          <div class="workload-stat">
+            <p class="workload-stat__value" id="stat-overdue">0</p>
+            <p class="workload-stat__label">Overdue</p>
+          </div>
+          <div class="workload-stat">
+            <p class="workload-stat__value" id="stat-busy-days">0</p>
+            <p class="workload-stat__label">Busy days (3+ deadlines)</p>
+          </div>
+        </div>
+
+        <p class="workload-help">
+          How it is worked out: each unfinished task that is overdue or due in the next 7 days counts as 1 point
+          (2 if its priority is High). 4 points or a busy day means Moderate, and 9 points or more means Heavy.
+        </p>
+      </section>
+
+      <section class="card card--spaced" aria-labelledby="week-title">
+        <h2 class="card__title" id="week-title">The next 7 days</h2>
+        <ol class="week-chart" id="week-chart"></ol>
+      </section>
+
+      <div class="panel-grid">
+        <section class="card" aria-labelledby="subjects-title">
+          <h2 class="card__title" id="subjects-title">Most pending tasks by subject</h2>
+          <ul class="subject-bars" id="subject-bars"></ul>
+          <p class="empty-message" id="subject-bars-empty" hidden>No pending tasks. Nice work!</p>
+        </section>
+
+        <section class="card" aria-labelledby="overdue-title">
+          <div class="panel-header">
+            <h2 class="card__title" id="overdue-title">Overdue and unfinished</h2>
+            <a class="panel-link" href="tasks.html">My Tasks</a>
+          </div>
+          <div id="overdue-content"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/date-utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subject-data.js"></script>
+  <script src="js/task-data.js"></script>
+  <script src="js/task-ui.js"></script>
+  <script src="js/workload-data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/workload.js"></script>
+</body>
+</html>
