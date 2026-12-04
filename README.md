@@ -8,9 +8,8 @@ StudyBuddy is a student study planner that helps students organize their school 
 - This happens when students manage multiple subjects and school activities, making it easy to forget unfinished tasks and important due dates.
 
 ## Target Users
--College students who handle multiple subjects, assignments, quizzes, and projects.
 
--Students who need an easy way to organize school tasks and remember deadlines.
+-Students who need an easy way to organize school tasks, remember deadlines and students who handle multiple subjects, assignments, quizzes, and projects.
 
 ## Solution
 StudyBuddy provides a simple web application where students can add, edit, delete, and organize their school tasks. It also allows them to search and filter tasks, check deadlines through a calendar, and track completed tasks through a progress page.
