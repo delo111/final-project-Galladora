@@ -24,7 +24,7 @@ Auto-Saving and Screen Design: Automatically save tasks using LocalStorage, swit
 ## Pages
 Homepage: Introduces StudyBuddy and shows its purpose and main benefits.
 
-App page: Displays the main dashboard with an overview of tasks, deadlines, and progress.
+Dashboard: Displays the main dashboard with an overview of tasks, deadlines, and progress.
 
 My Tasks page: Allows users to add, edit, delete, search, filter, and complete school tasks.
 
