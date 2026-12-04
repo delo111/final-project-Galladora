@@ -2,14 +2,14 @@
    StudyBuddy - Homepage-only styles
    ========================================== */
 
-/* Styles for the hero, benefits, and features
-   will be added here in the next steps. */
-   /* ==========================================
-   Hero section
+/* ==========================================
+   Hero section (purple gradient, white text)
    ========================================== */
 
 .hero {
   padding: var(--space-4) 0;
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
   text-align: center;
 }
 
@@ -17,14 +17,14 @@
   margin: 0 0 var(--space-2);
   font-size: 2rem;
   line-height: 1.2;
-  color: var(--color-text);
+  color: var(--color-on-primary);
 }
 
 .hero__description {
   max-width: 60ch;
   margin: 0 auto var(--space-3);
   font-size: 1.125rem;
-  color: var(--color-text-muted);
+  color: #EEF2FF;
 }
 
 /* Larger headline on tablet and desktop */
@@ -37,6 +37,7 @@
     font-size: var(--font-size-large);
   }
 }
+
 /* ==========================================
    Shared section styles (Benefits and Features)
    ========================================== */
@@ -69,6 +70,7 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
 /* ==========================================
    Features section
    ========================================== */

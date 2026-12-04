@@ -37,4 +37,4 @@ My Progress page: Displays completed and remaining tasks with a progress bar and
 Delo N. Galladora - Developer
 
 ## Live Link
-<!-- Add your GitHub Pages link once deployed. -->
+https://delo111.github.io/final-project-Galladora/

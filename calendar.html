@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar | StudyBuddy</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/calendar.css">
+
+  <!-- Loaded in the head so the saved theme is applied before the page appears -->
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-layout">
+
+    <!-- Sidebar navigation (the same on every app page) -->
+    <div class="sidebar">
+      <a class="site-logo" href="index.html">
+        <span aria-hidden="true">📚</span> StudyBuddy
+      </a>
+
+      <nav aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="app.html">App</a></li>
+          <li><a class="nav-link" href="tasks.html">My Tasks</a></li>
+          <li><a class="nav-link" href="calendar.html" aria-current="page">Calendar</a></li>
+          <li><a class="nav-link" href="progress.html">My Progress</a></li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" id="theme-toggle" type="button">
+        <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+        <span id="theme-toggle-label">Dark mode</span>
+      </button>
+    </div>
+
+    <main id="main-content" class="app-main">
+      <h1 class="page-title">Calendar</h1>
+      <p class="page-subtitle">See your school deadlines by date.</p>
+
+      <section class="card calendar-card card--spaced" aria-labelledby="calendar-title">
+        <div class="calendar-toolbar">
+          <button class="button button--secondary button--small" id="previous-month-button"
+                  type="button" aria-label="Previous month">&lsaquo; Prev</button>
+          <h2 class="calendar-title" id="calendar-title" aria-live="polite"></h2>
+          <button class="button button--secondary button--small" id="next-month-button"
+                  type="button" aria-label="Next month">Next &rsaquo;</button>
+        </div>
+
+        <table class="calendar-table">
+          <caption class="visually-hidden" id="calendar-caption"></caption>
+          <thead>
+            <tr>
+              <th scope="col" abbr="Sunday">Sun</th>
+              <th scope="col" abbr="Monday">Mon</th>
+              <th scope="col" abbr="Tuesday">Tue</th>
+              <th scope="col" abbr="Wednesday">Wed</th>
+              <th scope="col" abbr="Thursday">Thu</th>
+              <th scope="col" abbr="Friday">Fri</th>
+              <th scope="col" abbr="Saturday">Sat</th>
+            </tr>
+          </thead>
+          <tbody id="calendar-body"></tbody>
+        </table>
+      </section>
+
+      <div class="panel-grid">
+        <!-- Tasks for the date the student clicked -->
+        <section class="card" aria-labelledby="selected-date-title">
+          <h2 class="card__title" id="selected-date-title"></h2>
+          <div id="selected-date-content"></div>
+        </section>
+
+        <!-- Upcoming deadlines: filled in by JavaScript -->
+        <section class="card" aria-labelledby="upcoming-title">
+          <div class="panel-header">
+            <h2 class="card__title" id="upcoming-title">Upcoming deadlines</h2>
+            <a class="panel-link" href="tasks.html" aria-label="Manage tasks in My Tasks">My Tasks</a>
+          </div>
+          <div id="upcoming-deadlines-content"></div>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- storage.js and theme.js are already loaded in the head -->
+  <script src="js/task-data.js"></script>
+  <script src="js/task-ui.js"></script>
+  <script src="js/calendar.js"></script>
+</body>
+</html>
